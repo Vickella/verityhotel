@@ -2,6 +2,15 @@
 
 All notable changes to **VerityHotel** are documented in this file.
 
+## [1.4.0] - 2026-12-29
+### Added
+- **Intelligent Receive Payment**: Added `HotelReservation.receive_payment()` and `GuestFolio.receive_payment()` (allocates directly to unpaid submitted `Sales Invoice`s or creates linked Customer Advance `Payment Entry` records, enforces overpayment guards, and syncs `payment_status`, `deposit_received`, `total_invoiced`, and `outstanding_balance`).
+- **Live Rate Plan & Default Automation**: Added client-side automatic rate calculation on `Hotel Reservation` (`property`, `rate_plan`, `arrival_date`, `departure_date`, `customer`, and `rooms` row changes), `Restaurant Order` table → outlet/property defaults, and `Event Booking` venue → property/capacity defaults.
+- **Balanced Form Layouts & Financial Summary**: Reorganized `Hotel Reservation` into balanced two-column `Booking Details`, `Stay Details`, `Financial Summary` (`accommodation_amount`, `additional_charges`, `total_amount`, `payment_status`, `deposit_required`, `deposit_received`, `total_invoiced`, `outstanding_balance`), and `Linked Documents & Notes` sections.
+- **Rate Plan Rule Grid**: Reordered and sized `Rate Plan Rule` columns (`room_type`, `rate_category`, `rate` (`Nightly Rate`), `from_date`, `to_date`, `day_of_week`) so nightly rates are prominently visible in the grid.
+- **Meaningful Link Titles & List Views**: Enabled `show_title_field_in_link` and `title_field` across `Guest Profile`, `Hotel Room`, `Hospitality Property`, `Hospitality Outlet`, `Room Type`, `Event Venue`, `Meal Plan`, `Restaurant Table`, `Rate Plan`, `Hotel Reservation`, and `Event Booking`.
+- **VerityPOS Universal Branding**: Added idempotent `ensure_veritypos_branding()` in `verityhotel.setup.branding` (`after_install` / `after_migrate`) and updated `VerityHotel Settings` label to `VerityPOS Integration`.
+
 ## [1.3.0] - 2026-12-28
 ### Added
 - **Institutional & Canteen Catering (`MealSubscription`)**: Added `invoiced_meals` and `last_invoice` tracking, double-billing prevention, `update_stock=1` Product Bundle ingredient deduction on consolidated invoicing, contextual `meal_subscription.js` form actions (`Record Meal`, `Generate Consolidated Invoice`, `Last Invoice`), and standalone `Canteen & Meal Plans` Workspace visibility when `enable_restaurant=0`.
