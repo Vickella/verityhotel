@@ -215,3 +215,22 @@ class TestPhase4Scenarios(FrappeTestCase):
 		si.submit()
 		self.assertEqual(si.docstatus, 1)
 		self.assertFalse(si.vh_transaction_type)
+
+	def test_05_veritypos_branding_idempotent_and_no_duplicates(self):
+		from verityhotel.setup.branding import ensure_veritypos_branding
+
+		ensure_veritypos_branding()
+		ensure_veritypos_branding()
+
+		if frappe.db.exists("Workspace", "VerityPOS"):
+			ws = frappe.get_doc("Workspace", "VerityPOS")
+			self.assertEqual(ws.label, "VerityPOS")
+			self.assertEqual(ws.title, "VerityPOS")
+			self.assertEqual(frappe.db.count("Workspace", {"name": "VerityPOS"}), 1)
+			self.assertFalse(frappe.db.exists("Workspace", "POSNext"))
+
+		self.assertEqual(
+			frappe.db.get_value("Translation", {"source_text": "POS Next", "language": "en"}, "translated_text"),
+			"VerityPOS",
+		)
+		self.assertEqual(frappe.db.count("Translation", {"source_text": "POS Next", "language": "en"}), 1)

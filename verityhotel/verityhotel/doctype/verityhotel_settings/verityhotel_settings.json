@@ -200,7 +200,7 @@
    "default": "1",
    "fieldname": "enable_veritypos_integration",
    "fieldtype": "Check",
-   "label": "VerityPOS (POS Next) Integration"
+   "label": "VerityPOS Integration"
   },
   {
    "default": "0",
