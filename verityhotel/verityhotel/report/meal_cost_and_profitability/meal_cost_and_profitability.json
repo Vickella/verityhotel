@@ -1,0 +1,19 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2026-12-28 20:10:00.000000",
+ "disable_prepared_report": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityHotel",
+ "name": "Meal Cost and Profitability",
+ "ref_doctype": "Product Bundle",
+ "report_name": "Meal Cost and Profitability",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Hospitality Administrator"},
+  {"role": "Restaurant Manager"},
+  {"role": "Stores Officer"}
+ ]
+}

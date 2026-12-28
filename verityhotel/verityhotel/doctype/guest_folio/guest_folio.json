@@ -1,0 +1,213 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "property",
+  "branch",
+  "reservation",
+  "room",
+  "column_break_gf",
+  "customer",
+  "guest",
+  "folio_type",
+  "currency",
+  "status",
+  "totals_section",
+  "total_charges",
+  "total_discounts",
+  "col_tot",
+  "total_payments",
+  "balance",
+  "entries_section",
+  "entries"
+ ],
+ "fields": [
+  {
+   "default": "FOLIO-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "FOLIO-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "property.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "reservation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hotel Reservation",
+   "options": "Hotel Reservation"
+  },
+  {
+   "fieldname": "room",
+   "fieldtype": "Link",
+   "label": "Room",
+   "options": "Hotel Room"
+  },
+  {
+   "fieldname": "column_break_gf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer / Paying Party",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guest",
+   "fieldtype": "Link",
+   "label": "Guest Profile",
+   "options": "Guest Profile"
+  },
+  {
+   "default": "Master Folio",
+   "fieldname": "folio_type",
+   "fieldtype": "Select",
+   "label": "Folio Type",
+   "options": "Master Folio\nRoom Folio\nSplit Folio\nCorporate Folio"
+  },
+  {
+   "fetch_from": "property.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Open\nPartially Settled\nSettled\nClosed"
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Folio Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_charges",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Charges",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_discounts",
+   "fieldtype": "Currency",
+   "label": "Total Discounts & Adjustments",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_tot",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_payments",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Deposits & Payments",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Outstanding Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "entries_section",
+   "fieldtype": "Section Break",
+   "label": "Folio Entries"
+  },
+  {
+   "fieldname": "entries",
+   "fieldtype": "Table",
+   "label": "Entries",
+   "options": "Guest Folio Entry"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Guest Folio",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Receptionist",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Reservations Officer"
+  },
+  {
+   "read": 1,
+   "role": "Cashier",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

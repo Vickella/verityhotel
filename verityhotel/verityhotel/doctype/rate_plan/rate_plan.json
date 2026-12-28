@@ -1,0 +1,148 @@
+{
+ "actions": [],
+ "autoname": "field:rate_plan_name",
+ "creation": "2026-12-28 19:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rate_plan_name",
+  "company",
+  "property",
+  "currency",
+  "price_list",
+  "is_active",
+  "column_break_rp",
+  "meal_plan",
+  "pricing_basis",
+  "extra_adult_rate",
+  "extra_child_rate",
+  "rules_section",
+  "rules"
+ ],
+ "fields": [
+  {
+   "fieldname": "rate_plan_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Rate Plan Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "column_break_rp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Room Only",
+   "fieldname": "meal_plan",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Meal Plan",
+   "options": "Room Only\nBed & Breakfast\nHalf Board\nFull Board\nAll Inclusive"
+  },
+  {
+   "default": "Per Room Per Night",
+   "fieldname": "pricing_basis",
+   "fieldtype": "Select",
+   "label": "Pricing Basis",
+   "options": "Per Room Per Night\nPer Person Per Night\nDay Use"
+  },
+  {
+   "default": "0",
+   "fieldname": "extra_adult_rate",
+   "fieldtype": "Currency",
+   "label": "Extra Adult Rate"
+  },
+  {
+   "default": "0",
+   "fieldname": "extra_child_rate",
+   "fieldtype": "Currency",
+   "label": "Extra Child Rate"
+  },
+  {
+   "fieldname": "rules_section",
+   "fieldtype": "Section Break",
+   "label": "Rate Rules"
+  },
+  {
+   "fieldname": "rules",
+   "fieldtype": "Table",
+   "label": "Rules",
+   "options": "Rate Plan Rule"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Rate Plan",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Receptionist"
+  },
+  {
+   "read": 1,
+   "role": "Reservations Officer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

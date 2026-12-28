@@ -1,0 +1,210 @@
+{
+ "actions": [],
+ "autoname": "format:{property}-{room_number}",
+ "creation": "2026-12-28 19:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "room_number",
+  "room_name",
+  "room_type",
+  "property",
+  "company",
+  "branch",
+  "column_break_hr",
+  "operational_status",
+  "housekeeping_status",
+  "floor_building",
+  "max_adults",
+  "max_children",
+  "bed_configuration",
+  "billing_section",
+  "default_billing_item",
+  "rate_plan",
+  "associated_asset",
+  "amenities",
+  "maintenance_block_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "room_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Room Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "room_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Room Name"
+  },
+  {
+   "fieldname": "room_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Room Type",
+   "options": "Room Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "property.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "property.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "column_break_hr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Available",
+   "fieldname": "operational_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Operational Status",
+   "options": "Available\nOccupied\nReserved\nOut of Service\nMaintenance Block",
+   "reqd": 1
+  },
+  {
+   "default": "Clean",
+   "fieldname": "housekeeping_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Housekeeping Status",
+   "options": "Clean\nDirty\nCleaning in Progress\nInspection Required\nInspected\nReady for Occupancy",
+   "reqd": 1
+  },
+  {
+   "fieldname": "floor_building",
+   "fieldtype": "Data",
+   "label": "Floor / Building"
+  },
+  {
+   "fetch_from": "room_type.max_adults",
+   "fieldname": "max_adults",
+   "fieldtype": "Int",
+   "label": "Max Adults"
+  },
+  {
+   "fetch_from": "room_type.max_children",
+   "fieldname": "max_children",
+   "fieldtype": "Int",
+   "label": "Max Children"
+  },
+  {
+   "fetch_from": "room_type.default_bed_configuration",
+   "fieldname": "bed_configuration",
+   "fieldtype": "Data",
+   "label": "Bed Configuration"
+  },
+  {
+   "fieldname": "billing_section",
+   "fieldtype": "Section Break",
+   "label": "Billing, Assets & Amenities"
+  },
+  {
+   "fetch_from": "room_type.default_item",
+   "fieldname": "default_billing_item",
+   "fieldtype": "Link",
+   "label": "Default Billing Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "rate_plan",
+   "fieldtype": "Link",
+   "label": "Applicable Rate Plan",
+   "options": "Rate Plan"
+  },
+  {
+   "fieldname": "associated_asset",
+   "fieldtype": "Link",
+   "label": "Associated Asset",
+   "options": "Asset"
+  },
+  {
+   "fieldname": "amenities",
+   "fieldtype": "Small Text",
+   "label": "Amenities"
+  },
+  {
+   "depends_on": "eval:in_list(['Out of Service', 'Maintenance Block'], doc.operational_status)",
+   "fieldname": "maintenance_block_reason",
+   "fieldtype": "Small Text",
+   "label": "Out of Service / Maintenance Reason"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Hotel Room",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Receptionist",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Reservations Officer"
+  },
+  {
+   "read": 1,
+   "role": "Housekeeping Supervisor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Housekeeping Staff",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Maintenance Officer",
+   "write": 1
+  }
+ ],
+ "sort_field": "room_number",
+ "sort_order": "ASC",
+ "states": []
+}

@@ -1,0 +1,452 @@
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import cint, date_diff, flt, getdate, now_datetime, today
+
+from verityhotel.accommodation.availability import validate_reservation_availability
+from verityhotel.accommodation.rates import calculate_nightly_rates
+from verityhotel.utils.feature_guard import get_settings, require_feature, validate_company_dimensions
+from verityhotel.verityhotel.doctype.hospitality_audit_log.hospitality_audit_log import (
+	log_hospitality_action,
+)
+
+
+class HotelReservation(Document):
+	def validate(self):
+		require_feature("enable_accommodation", company=self.company, property_name=self.property)
+		validate_company_dimensions(self, company_field="company", property_field="property", outlet_field=None)
+		self._validate_dates_and_calculate()
+		self._validate_room_assignments()
+		validate_reservation_availability(self, lock_for_update=True)
+
+	def _validate_dates_and_calculate(self):
+		if getdate(self.departure_date) < getdate(self.arrival_date):
+			frappe.throw(_("Departure Date cannot be before Arrival Date."))
+
+		nights = date_diff(self.departure_date, self.arrival_date)
+		self.num_nights = max(nights, 1)
+		self.num_rooms = len(self.rooms)
+
+		total = 0.0
+		total_adults = 0
+		total_children = 0
+		for row in self.rooms:
+			row.nights = self.num_nights
+			if not flt(row.rate_per_night) and row.room_type:
+				calc = calculate_nightly_rates(
+					room_type=row.room_type,
+					arrival_date=self.arrival_date,
+					departure_date=self.departure_date,
+					rate_plan=self.rate_plan,
+					customer=self.customer,
+					adults=row.adults or 1,
+					children=row.children or 0,
+					property_name=self.property,
+				)
+				row.rate_per_night = calc["average_rate"]
+				row.amount = calc["total_amount"]
+			else:
+				row.amount = flt(flt(row.rate_per_night) * cint(row.nights), 2)
+
+			total += flt(row.amount)
+			total_adults += cint(row.adults or 1)
+			total_children += cint(row.children or 0)
+
+		for svc in self.services:
+			svc.amount = flt(flt(svc.qty) * flt(svc.rate), 2)
+			total += svc.amount
+
+		self.num_adults = total_adults or self.num_adults or 1
+		self.num_children = total_children
+		self.total_amount = flt(total, 2)
+
+		settings = get_settings(company=self.company, property_name=self.property)
+		if settings and not flt(self.deposit_required) and settings.reservation_confirmation_policy == "Partial Deposit":
+			self.deposit_required = flt(self.total_amount * flt(settings.default_deposit_percent) / 100.0, 2)
+		elif settings and settings.reservation_confirmation_policy == "Full Payment":
+			self.deposit_required = self.total_amount
+
+		self.outstanding_balance = flt(self.total_amount - flt(self.deposit_received), 2)
+
+	def _validate_room_assignments(self):
+		for row in self.rooms:
+			if row.room:
+				rm_prop, rm_type = frappe.db.get_value("Hotel Room", row.room, ["property", "room_type"]) or (
+					None,
+					None,
+				)
+				if rm_prop != self.property:
+					frappe.throw(_("Room {0} does not belong to Property {1}.").format(row.room, self.property))
+				if not row.room_type:
+					row.room_type = rm_type
+
+	@frappe.whitelist()
+	def confirm_reservation(self):
+		if self.status not in ("Inquiry", "Quotation", "Provisional Reservation", "Waitlisted"):
+			frappe.throw(_("Only Inquiry, Quotation, Provisional, or Waitlisted reservations can be confirmed."))
+
+		settings = get_settings(company=self.company, property_name=self.property)
+		policy = settings.reservation_confirmation_policy if settings else "No Advance Payment"
+
+		if policy == "Partial Deposit" and flt(self.deposit_received) < flt(self.deposit_required):
+			frappe.throw(
+				_("Confirmation requires a deposit of {0} (received: {1}).").format(
+					self.deposit_required, self.deposit_received
+				)
+			)
+		elif policy == "Full Payment" and flt(self.deposit_received) < flt(self.total_amount):
+			frappe.throw(_("Confirmation requires full payment of {0}.").format(self.total_amount))
+		elif policy == "Approved Credit Customer":
+			is_corp = frappe.db.get_value("Customer", self.customer, "vh_is_corporate_hospitality")
+			if not is_corp:
+				frappe.throw(_("Customer {0} is not an Approved Corporate Hospitality Account.").format(self.customer))
+		elif policy == "Manager Approval":
+			if not ({"System Manager", "Hospitality Administrator", "Hotel Manager"} & set(frappe.get_roles())):
+				frappe.throw(_("Confirmation requires Hotel Manager approval."), frappe.PermissionError)
+
+		self.status = "Confirmed Reservation"
+		self.save(ignore_permissions=True)
+
+		for row in self.rooms:
+			if row.room:
+				op_status = frappe.db.get_value("Hotel Room", row.room, "operational_status")
+				if op_status == "Available":
+					frappe.db.set_value("Hotel Room", row.room, "operational_status", "Reserved")
+		return self.status
+
+	@frappe.whitelist()
+	def check_in_reservation(self):
+		if self.status not in ("Confirmed Reservation", "Provisional Reservation"):
+			frappe.throw(_("Reservation must be Confirmed (or Provisional Walk-In) to Check In."))
+
+		settings = get_settings(company=self.company, property_name=self.property)
+		require_hk = cint(settings.require_housekeeping_clearance) if settings else 1
+
+		for row in self.rooms:
+			if not row.room:
+				frappe.throw(_("Please assign a specific room for Room Type {0} before Check-In.").format(row.room_type))
+			rm = frappe.db.get_value(
+				"Hotel Room", row.room, ["operational_status", "housekeeping_status"], as_dict=True
+			)
+			if rm.operational_status in ("Out of Service", "Maintenance Block"):
+				frappe.throw(_("Room {0} is {1} and cannot be checked in.").format(row.room, rm.operational_status))
+			if require_hk and rm.housekeeping_status in ("Dirty", "Cleaning in Progress"):
+				frappe.throw(
+					_("Room {0} housekeeping status is {1}. Clearance required before check-in.").format(
+						row.room, rm.housekeeping_status
+					)
+				)
+
+		# Create or fetch Guest Folio
+		folio = self._ensure_guest_folio()
+
+		# Post accommodation & pre-booked service charges to folio (marked un-invoiced)
+		for row in self.rooms:
+			row.status = "Checked In"
+			frappe.db.set_value("Hotel Room", row.room, "operational_status", "Occupied")
+			item_code = frappe.db.get_value("Hotel Room", row.room, "default_billing_item")
+			already_posted = any(
+				e.category == "Accommodation" and e.room == row.room and flt(e.amount) == flt(row.amount)
+				for e in folio.entries
+			)
+			if not already_posted:
+				folio.add_charge(
+					description=f"Accommodation: {row.room} ({row.nights} night(s) @ {row.rate_per_night})",
+					amount=row.amount,
+					category="Accommodation",
+					item_code=item_code,
+					qty=row.nights,
+					rate=row.rate_per_night,
+					room=row.room,
+				)
+
+		for svc in self.services:
+			folio.add_charge(
+				description=svc.item_name or svc.item_code,
+				amount=svc.amount,
+				category="Laundry" if svc.charge_type == "Laundry" else "Other",
+				item_code=svc.item_code,
+				qty=svc.qty,
+				rate=svc.rate,
+			)
+
+		self.status = "Checked In"
+		self.actual_arrival = now_datetime()
+		self.save(ignore_permissions=True)
+		return folio.name
+
+	@frappe.whitelist()
+	def check_out_reservation(self, generate_invoice=1, allow_credit_checkout=0):
+		if self.status != "Checked In":
+			frappe.throw(_("Only Checked In reservations can be checked out."))
+
+		folio = frappe.get_doc("Guest Folio", self.guest_folio) if self.guest_folio else self._ensure_guest_folio()
+
+		if cint(generate_invoice):
+			uninvoiced = [r for r in folio.entries if r.entry_type == "Charge" and not cint(r.invoiced)]
+			if uninvoiced:
+				folio.generate_sales_invoice(submit=1, allocate_advances=1)
+				folio.reload()
+
+		is_corp = frappe.db.get_value("Customer", self.customer, "vh_is_corporate_hospitality")
+		if flt(folio.balance) > 0.01 and not cint(allow_credit_checkout) and not is_corp:
+			frappe.throw(
+				_("Guest Folio {0} has an outstanding balance of {1}. Settle before check-out or authorise credit.").format(
+					folio.name, folio.balance
+				)
+			)
+
+		for row in self.rooms:
+			if row.status == "Checked In":
+				row.status = "Checked Out"
+				if row.room:
+					frappe.db.set_value(
+						"Hotel Room",
+						row.room,
+						{"operational_status": "Available", "housekeeping_status": "Dirty"},
+					)
+					_create_housekeeping_task(
+						property_name=self.property,
+						company=self.company,
+						room=row.room,
+						task_type="Checkout Cleaning",
+						priority="High",
+					)
+
+		self.status = "Checked Out"
+		self.actual_departure = now_datetime()
+		self.save(ignore_permissions=True)
+		return folio.name
+
+	@frappe.whitelist()
+	def transfer_room(self, reservation_room_name, new_room, reason=None):
+		if self.status not in ("Confirmed Reservation", "Checked In"):
+			frappe.throw(_("Room transfer is only allowed for Confirmed or Checked In reservations."))
+
+		row = next((r for r in self.rooms if r.name == reservation_room_name), None)
+		if not row:
+			frappe.throw(_("Reservation Room row {0} not found.").format(reservation_room_name))
+
+		old_room = row.room
+		row.room = new_room
+		row.room_type = frappe.db.get_value("Hotel Room", new_room, "room_type") or row.room_type
+		self.save(ignore_permissions=True)
+
+		if self.status == "Checked In":
+			if old_room:
+				frappe.db.set_value(
+					"Hotel Room", old_room, {"operational_status": "Available", "housekeeping_status": "Dirty"}
+				)
+				_create_housekeeping_task(
+					property_name=self.property,
+					company=self.company,
+					room=old_room,
+					task_type="Checkout Cleaning",
+					priority="High",
+				)
+			frappe.db.set_value("Hotel Room", new_room, "operational_status", "Occupied")
+
+		log_hospitality_action(
+			action_type="Room Transfer",
+			reference_doctype="Hotel Reservation",
+			reference_name=self.name,
+			original_value=old_room,
+			new_value=new_room,
+			reason=reason,
+			company=self.company,
+			property_name=self.property,
+		)
+		return new_room
+
+	@frappe.whitelist()
+	def extend_stay(self, new_departure_date):
+		if self.status in ("Checked Out", "Closed", "Cancelled", "No-Show"):
+			frappe.throw(_("Cannot extend a {0} reservation.").format(self.status))
+		if getdate(new_departure_date) <= getdate(self.departure_date):
+			frappe.throw(_("New departure date must be after current departure date {0}.").format(self.departure_date))
+
+		old_dep = self.departure_date
+		old_total = self.total_amount
+		self.departure_date = new_departure_date
+		self.save(ignore_permissions=True)
+
+		# If already checked in, add incremental accommodation charge to folio
+		if self.status == "Checked In" and self.guest_folio:
+			diff_amt = flt(self.total_amount - old_total, 2)
+			if diff_amt > 0:
+				folio = frappe.get_doc("Guest Folio", self.guest_folio)
+				folio.add_charge(
+					description=f"Stay Extension ({old_dep} to {new_departure_date})",
+					amount=diff_amt,
+					category="Accommodation",
+					qty=date_diff(new_departure_date, old_dep),
+					rate=flt(diff_amt / max(date_diff(new_departure_date, old_dep), 1), 2),
+				)
+		return self.total_amount
+
+	@frappe.whitelist()
+	def cancel_reservation(self, reason=None):
+		if self.status in ("Checked In", "Checked Out", "Closed"):
+			frappe.throw(_("Cannot cancel a reservation that is already {0}.").format(self.status))
+		old_status = self.status
+		self.status = "Cancelled"
+		self.cancellation_reason = reason
+		for row in self.rooms:
+			row.status = "Cancelled"
+			if row.room and frappe.db.get_value("Hotel Room", row.room, "operational_status") == "Reserved":
+				frappe.db.set_value("Hotel Room", row.room, "operational_status", "Available")
+		self.save(ignore_permissions=True)
+		log_hospitality_action(
+			action_type="Booking Cancellation",
+			reference_doctype="Hotel Reservation",
+			reference_name=self.name,
+			original_value=old_status,
+			new_value="Cancelled",
+			reason=reason,
+			company=self.company,
+			property_name=self.property,
+		)
+
+	@frappe.whitelist()
+	def mark_no_show(self, reason=None):
+		if self.status not in ("Provisional Reservation", "Confirmed Reservation"):
+			frappe.throw(_("Only Provisional or Confirmed reservations can be marked No-Show."))
+		self.status = "No-Show"
+		self.cancellation_reason = reason or "Guest did not arrive"
+		for row in self.rooms:
+			if row.room and frappe.db.get_value("Hotel Room", row.room, "operational_status") == "Reserved":
+				frappe.db.set_value("Hotel Room", row.room, "operational_status", "Available")
+		self.save(ignore_permissions=True)
+
+	@frappe.whitelist()
+	def create_deposit_payment_entry(self, amount, mode_of_payment=None, submit=1):
+		"""Create a native ERPNext Customer Advance Payment Entry (does NOT recognise revenue)."""
+		amt = flt(amount, 2)
+		if amt <= 0:
+			frappe.throw(_("Deposit amount must be greater than zero."))
+
+		prop = frappe.get_cached_doc("Hospitality Property", self.property)
+		mop = mode_of_payment or prop.default_mode_of_payment
+		if not mop:
+			mop = frappe.db.get_value("Mode of Payment", {"enabled": 1}, "name")
+		paid_to = frappe.db.get_value(
+			"Mode of Payment Account", {"parent": mop, "company": self.company}, "default_account"
+		)
+		if not paid_to:
+			paid_to = frappe.db.get_value("Company", self.company, "default_cash_account")
+
+		paid_from = frappe.db.get_value("Company", self.company, "default_receivable_account")
+
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Receive"
+		pe.company = self.company
+		pe.posting_date = today()
+		pe.mode_of_payment = mop
+		pe.party_type = "Customer"
+		pe.party = self.customer
+		pe.paid_from = paid_from
+		pe.paid_to = paid_to
+		pe.paid_amount = amt
+		pe.received_amount = amt
+		pe.cost_center = prop.cost_center
+		pe.vh_reservation = self.name
+		pe.vh_guest_folio = self.guest_folio
+		pe.remarks = f"Advance deposit for Reservation {self.name}"
+		pe.insert(ignore_permissions=True)
+		if cint(submit):
+			pe.submit()
+		return pe.name
+
+	@frappe.whitelist()
+	def create_quotation(self):
+		if self.quotation:
+			return self.quotation
+		prop = frappe.get_cached_doc("Hospitality Property", self.property)
+		qt = frappe.new_doc("Quotation")
+		qt.company = self.company
+		qt.quotation_to = "Customer"
+		qt.party_name = self.customer
+		qt.transaction_date = today()
+		qt.currency = self.currency or prop.currency
+		qt.vh_transaction_type = "Accommodation"
+		qt.vh_property = self.property
+		qt.vh_reservation = self.name
+		qt.vh_arrival_date = self.arrival_date
+		qt.vh_departure_date = self.departure_date
+		qt.vh_num_nights = self.num_nights
+		qt.vh_num_rooms = self.num_rooms
+		for row in self.rooms:
+			item_code = frappe.db.get_value("Room Type", row.room_type, "default_item")
+			qt.append(
+				"items",
+				{
+					"item_code": item_code,
+					"qty": row.nights,
+					"rate": row.rate_per_night,
+				},
+			)
+		qt.insert(ignore_permissions=True)
+		self.db_set("quotation", qt.name)
+		return qt.name
+
+	def _ensure_guest_folio(self):
+		if self.guest_folio and frappe.db.exists("Guest Folio", self.guest_folio):
+			return frappe.get_doc("Guest Folio", self.guest_folio)
+		folio = frappe.get_doc(
+			{
+				"doctype": "Guest Folio",
+				"company": self.company,
+				"property": self.property,
+				"reservation": self.name,
+				"customer": self.customer,
+				"guest": self.guest,
+				"currency": self.currency,
+				"folio_type": "Master Folio",
+			}
+		)
+		# Pull in any advance deposit Payment Entries already submitted for this reservation
+		deposits = frappe.get_all(
+			"Payment Entry",
+			filters={"vh_reservation": self.name, "docstatus": 1},
+			fields=["name", "posting_date", "mode_of_payment", "paid_amount"],
+		)
+		for pe in deposits:
+			folio.append(
+				"entries",
+				{
+					"posting_date": pe.posting_date,
+					"entry_type": "Deposit",
+					"category": "Payment",
+					"description": f"Payment Entry {pe.name} ({pe.mode_of_payment or ''})",
+					"qty": 1,
+					"rate": flt(pe.paid_amount),
+					"amount": flt(pe.paid_amount),
+					"payment_entry": pe.name,
+				},
+			)
+		folio.insert(ignore_permissions=True)
+		self.guest_folio = folio.name
+		return folio
+
+
+def _create_housekeeping_task(property_name, company, room, task_type="Checkout Cleaning", priority="Medium"):
+	from verityhotel.utils.feature_guard import is_feature_enabled
+
+	if not is_feature_enabled("enable_housekeeping", company=company, property_name=property_name):
+		return None
+	if not frappe.db.exists("DocType", "Housekeeping Task"):
+		return None
+	hk = frappe.get_doc(
+		{
+			"doctype": "Housekeeping Task",
+			"company": company,
+			"property": property_name,
+			"room": room,
+			"task_type": task_type,
+			"priority": priority,
+			"scheduled_date": today(),
+			"status": "Pending",
+		}
+	)
+	hk.insert(ignore_permissions=True)
+	return hk.name

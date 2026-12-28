@@ -1,0 +1,174 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "full_name",
+  "customer",
+  "contact",
+  "is_corporate_guest",
+  "column_break_gp",
+  "email",
+  "phone",
+  "nationality",
+  "vip_level",
+  "loyalty_points",
+  "id_section",
+  "id_type",
+  "id_number",
+  "preferences_section",
+  "preferences",
+  "special_requests"
+ ],
+ "fields": [
+  {
+   "default": "GUEST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "GUEST-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer / Paying Party",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_corporate_guest",
+   "fieldtype": "Check",
+   "label": "Corporate Guest"
+  },
+  {
+   "fieldname": "column_break_gp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone"
+  },
+  {
+   "fieldname": "nationality",
+   "fieldtype": "Link",
+   "label": "Nationality",
+   "options": "Country"
+  },
+  {
+   "default": "Standard",
+   "fieldname": "vip_level",
+   "fieldtype": "Select",
+   "label": "VIP Level",
+   "options": "Standard\nSilver\nGold\nPlatinum\nVIP"
+  },
+  {
+   "default": "0",
+   "fieldname": "loyalty_points",
+   "fieldtype": "Float",
+   "label": "Loyalty Points",
+   "read_only": 1
+  },
+  {
+   "fieldname": "id_section",
+   "fieldtype": "Section Break",
+   "label": "Identification (Where Legally Required)"
+  },
+  {
+   "fieldname": "id_type",
+   "fieldtype": "Select",
+   "label": "ID Type",
+   "options": "\nNational ID\nPassport\nDriver License"
+  },
+  {
+   "fieldname": "id_number",
+   "fieldtype": "Data",
+   "label": "ID / Passport Number"
+  },
+  {
+   "fieldname": "preferences_section",
+   "fieldtype": "Section Break",
+   "label": "Preferences & Requests"
+  },
+  {
+   "fieldname": "preferences",
+   "fieldtype": "Small Text",
+   "label": "Guest Preferences"
+  },
+  {
+   "fieldname": "special_requests",
+   "fieldtype": "Small Text",
+   "label": "Special Requests"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Guest Profile",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Receptionist",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Reservations Officer",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

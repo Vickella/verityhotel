@@ -1,0 +1,14 @@
+{
+ "creation": "2026-12-28 20:15:00.000000",
+ "custom_format": 1,
+ "disabled": 0,
+ "doc_type": "Kitchen Order Ticket",
+ "doctype": "Print Format",
+ "html": "<div style=\"max-width:80mm;font-family:monospace;\"><h3>KOT: {{ doc.name }}</h3><p>Station: <b>{{ doc.station_label }}</b><br>Table/Channel: <b>{{ doc.table or doc.order_type }}</b><br>Order: {{ doc.restaurant_order }}<br>Time: {{ doc.submission_time }}</p><hr><ul>{% for i in doc.items %}<li><b>{{ i.qty }}x</b> {{ i.item_name or i.item_code }}{% if i.modifiers %} ({{ i.modifiers }}){% endif %}</li>{% endfor %}</ul>{% if doc.allergy_alerts %}<p><b>ALLERGY:</b> {{ doc.allergy_alerts }}</p>{% endif %}</div>",
+ "idx": 0,
+ "module": "VerityHotel",
+ "name": "Kitchen Order Ticket Print",
+ "print_format_builder": 0,
+ "print_format_type": "Jinja",
+ "standard": "Yes"
+}

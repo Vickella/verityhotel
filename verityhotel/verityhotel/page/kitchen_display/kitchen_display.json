@@ -1,0 +1,28 @@
+{
+ "creation": "2026-12-28 19:55:00.000000",
+ "doctype": "Page",
+ "icon": "fa fa-cutlery",
+ "module": "VerityHotel",
+ "name": "kitchen-display",
+ "owner": "Administrator",
+ "page_name": "kitchen-display",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Hospitality Administrator"
+  },
+  {
+   "role": "Restaurant Manager"
+  },
+  {
+   "role": "Kitchen Supervisor"
+  },
+  {
+   "role": "Kitchen Staff"
+  }
+ ],
+ "standard": "Yes",
+ "title": "Kitchen Display"
+}

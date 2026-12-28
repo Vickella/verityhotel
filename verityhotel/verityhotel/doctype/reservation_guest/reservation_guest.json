@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 19:15:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "guest",
+  "guest_name",
+  "room",
+  "is_primary",
+  "id_number",
+  "phone"
+ ],
+ "fields": [
+  {
+   "fieldname": "guest",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Guest Profile",
+   "options": "Guest Profile"
+  },
+  {
+   "fetch_from": "guest.full_name",
+   "fieldname": "guest_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Guest Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "room",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Room",
+   "options": "Hotel Room"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_primary",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Primary"
+  },
+  {
+   "fetch_from": "guest.id_number",
+   "fieldname": "id_number",
+   "fieldtype": "Data",
+   "label": "ID / Passport"
+  },
+  {
+   "fetch_from": "guest.phone",
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 19:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Reservation Guest",
+   "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

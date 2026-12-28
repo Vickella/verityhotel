@@ -1,0 +1,370 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-12-28 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "default_currency",
+  "hospitality_business_date",
+  "column_break_core",
+  "enable_accommodation",
+  "enable_restaurant",
+  "enable_catering_events",
+  "optional_features_section",
+  "enable_bar_management",
+  "enable_table_reservations",
+  "enable_kitchen_display",
+  "enable_room_service",
+  "enable_housekeeping",
+  "enable_laundry",
+  "col_opt_1",
+  "enable_food_delivery",
+  "enable_recipe_costing",
+  "enable_guest_loyalty",
+  "enable_online_reservations",
+  "enable_meal_plans",
+  "enable_night_audit",
+  "col_opt_2",
+  "enable_maintenance",
+  "enable_veritypos_integration",
+  "enable_fiscalisation",
+  "enable_third_party_integrations",
+  "hide_irrelevant_erpnext_modules",
+  "accommodation_policies_section",
+  "default_check_in_time",
+  "default_check_out_time",
+  "provisional_expiry_hours",
+  "allow_same_day_turnover",
+  "require_housekeeping_clearance",
+  "col_acc_pol",
+  "reservation_confirmation_policy",
+  "default_deposit_percent",
+  "accommodation_billing_policy",
+  "night_audit_auto_post_room_charges",
+  "restaurant_and_controls_section",
+  "ingredient_consumption_policy",
+  "default_service_charge_percent",
+  "col_rest_pol",
+  "max_waiter_discount_percent",
+  "max_reception_discount_percent"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fetch_from": "company.default_currency",
+   "fieldname": "default_currency",
+   "fieldtype": "Link",
+   "label": "Default Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "hospitality_business_date",
+   "fieldtype": "Date",
+   "label": "Hospitality Business Date"
+  },
+  {
+   "fieldname": "column_break_core",
+   "fieldtype": "Column Break",
+   "label": "Core Business Setups"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_accommodation",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enable Hotel and Accommodation Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_restaurant",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enable Restaurant and Food Service Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_catering_events",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enable Catering, Conferences and Events Management"
+  },
+  {
+   "fieldname": "optional_features_section",
+   "fieldtype": "Section Break",
+   "label": "Optional Features"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_restaurant",
+   "fieldname": "enable_bar_management",
+   "fieldtype": "Check",
+   "label": "Bar Management"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_restaurant",
+   "fieldname": "enable_table_reservations",
+   "fieldtype": "Check",
+   "label": "Table Reservations"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_restaurant",
+   "fieldname": "enable_kitchen_display",
+   "fieldtype": "Check",
+   "label": "Kitchen Display System"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_accommodation && doc.enable_restaurant",
+   "fieldname": "enable_room_service",
+   "fieldtype": "Check",
+   "label": "Room Service"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_accommodation",
+   "fieldname": "enable_housekeeping",
+   "fieldtype": "Check",
+   "label": "Housekeeping"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_laundry",
+   "fieldtype": "Check",
+   "label": "Laundry Services"
+  },
+  {
+   "fieldname": "col_opt_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.enable_restaurant",
+   "fieldname": "enable_food_delivery",
+   "fieldtype": "Check",
+   "label": "Food Delivery"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_recipe_costing",
+   "fieldtype": "Check",
+   "label": "Recipe and Ingredient Costing"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_guest_loyalty",
+   "fieldtype": "Check",
+   "label": "Guest Loyalty"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_online_reservations",
+   "fieldtype": "Check",
+   "label": "Online Reservations"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_meal_plans",
+   "fieldtype": "Check",
+   "label": "Meal Plans and Subscriptions"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enable_accommodation",
+   "fieldname": "enable_night_audit",
+   "fieldtype": "Check",
+   "label": "Night Audit"
+  },
+  {
+   "fieldname": "col_opt_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_maintenance",
+   "fieldtype": "Check",
+   "label": "Maintenance Management"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_veritypos_integration",
+   "fieldtype": "Check",
+   "label": "VerityPOS (POS Next) Integration"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_fiscalisation",
+   "fieldtype": "Check",
+   "label": "Fiscalisation Integration (Optional)"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_third_party_integrations",
+   "fieldtype": "Check",
+   "label": "Third-Party Booking Integrations"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_irrelevant_erpnext_modules",
+   "fieldtype": "Check",
+   "label": "Hide Irrelevant ERPNext Modules"
+  },
+  {
+   "depends_on": "eval:doc.enable_accommodation",
+   "fieldname": "accommodation_policies_section",
+   "fieldtype": "Section Break",
+   "label": "Accommodation & Reservation Policies"
+  },
+  {
+   "default": "14:00:00",
+   "fieldname": "default_check_in_time",
+   "fieldtype": "Time",
+   "label": "Default Check-In Time"
+  },
+  {
+   "default": "10:00:00",
+   "fieldname": "default_check_out_time",
+   "fieldtype": "Time",
+   "label": "Default Check-Out Time"
+  },
+  {
+   "default": "24",
+   "fieldname": "provisional_expiry_hours",
+   "fieldtype": "Int",
+   "label": "Provisional Expiry Hours"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_same_day_turnover",
+   "fieldtype": "Check",
+   "label": "Allow Same-Day Room Turnover"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_housekeeping_clearance",
+   "fieldtype": "Check",
+   "label": "Require Housekeeping Clearance Before Check-In"
+  },
+  {
+   "fieldname": "col_acc_pol",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Partial Deposit",
+   "fieldname": "reservation_confirmation_policy",
+   "fieldtype": "Select",
+   "label": "Reservation Confirmation Policy",
+   "options": "No Advance Payment\nPartial Deposit\nFull Payment\nApproved Credit Customer\nManager Approval"
+  },
+  {
+   "default": "50",
+   "fieldname": "default_deposit_percent",
+   "fieldtype": "Percent",
+   "label": "Default Deposit %"
+  },
+  {
+   "default": "At Check-out",
+   "fieldname": "accommodation_billing_policy",
+   "fieldtype": "Select",
+   "label": "Accommodation Billing Policy",
+   "options": "At Check-out\nPer Completed Night\nAgreed Intervals"
+  },
+  {
+   "default": "0",
+   "fieldname": "night_audit_auto_post_room_charges",
+   "fieldtype": "Check",
+   "label": "Night Audit Auto-Post Room Charges"
+  },
+  {
+   "fieldname": "restaurant_and_controls_section",
+   "fieldtype": "Section Break",
+   "label": "Restaurant, Inventory & Discount Controls"
+  },
+  {
+   "default": "On POS / Sales Settlement",
+   "fieldname": "ingredient_consumption_policy",
+   "fieldtype": "Select",
+   "label": "Ingredient Consumption Policy",
+   "options": "On POS / Sales Settlement\nOn Kitchen Preparation\nBOM Finished Stock"
+  },
+  {
+   "default": "0",
+   "fieldname": "default_service_charge_percent",
+   "fieldtype": "Percent",
+   "label": "Default Service Charge %"
+  },
+  {
+   "fieldname": "col_rest_pol",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "5",
+   "fieldname": "max_waiter_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Max Waiter Discount %"
+  },
+  {
+   "default": "10",
+   "fieldname": "max_reception_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Max Reception Discount %"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "VerityHotel Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Hospitality Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

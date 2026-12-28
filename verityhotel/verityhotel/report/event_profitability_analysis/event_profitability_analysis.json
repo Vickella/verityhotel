@@ -1,0 +1,19 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-28 20:10:00.000000",
+ "disable_prepared_report": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityHotel",
+ "name": "Event Profitability Analysis",
+ "ref_doctype": "Event Booking",
+ "report_name": "Event Profitability Analysis",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Hospitality Administrator"},
+  {"role": "Catering Manager"},
+  {"role": "Event Coordinator"}
+ ]
+}

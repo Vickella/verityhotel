@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "autoname": "format:NA-{property}-{business_date}",
+ "creation": "2026-12-28 20:05:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "property",
+  "business_date",
+  "status",
+  "column_break_na",
+  "completed_by",
+  "completed_at",
+  "summary_section",
+  "in_house_count",
+  "arrivals_count",
+  "departures_count",
+  "unprocessed_no_shows",
+  "col_na_2",
+  "unbilled_folios_count",
+  "total_room_revenue",
+  "total_restaurant_revenue",
+  "total_receipts",
+  "discrepancy_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "business_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Business Date",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nIn Progress\nCompleted\nFailed"
+  },
+  {
+   "fieldname": "column_break_na",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "completed_by",
+   "fieldtype": "Link",
+   "label": "Completed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Operational & Financial Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "in_house_count",
+   "fieldtype": "Int",
+   "label": "In-House Reservations",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "arrivals_count",
+   "fieldtype": "Int",
+   "label": "Expected Arrivals",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "departures_count",
+   "fieldtype": "Int",
+   "label": "Expected Departures",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "unprocessed_no_shows",
+   "fieldtype": "Int",
+   "label": "Unprocessed No-Shows",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_na_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "unbilled_folios_count",
+   "fieldtype": "Int",
+   "label": "Open Unsettled Folios",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_room_revenue",
+   "fieldtype": "Currency",
+   "label": "Accommodation Revenue (Invoiced)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_restaurant_revenue",
+   "fieldtype": "Currency",
+   "label": "Restaurant & POS Revenue",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_receipts",
+   "fieldtype": "Currency",
+   "label": "Total Daily Receipts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discrepancy_notes",
+   "fieldtype": "Small Text",
+   "label": "Operational Discrepancies & Recovery Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 20:05:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Night Audit",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Receptionist"
+  }
+ ],
+ "sort_field": "business_date",
+ "sort_order": "DESC",
+ "states": []
+}

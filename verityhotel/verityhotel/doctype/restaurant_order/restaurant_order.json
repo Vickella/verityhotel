@@ -1,0 +1,298 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:50:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "property",
+  "branch",
+  "outlet",
+  "order_type",
+  "status",
+  "column_break_ro1",
+  "table",
+  "waiter",
+  "customer",
+  "order_time",
+  "reservation",
+  "guest_folio",
+  "room",
+  "items_section",
+  "items",
+  "totals_section",
+  "subtotal",
+  "discount_percent",
+  "discount_amount",
+  "col_ro_tot",
+  "service_charge",
+  "total_amount",
+  "paid_amount",
+  "references_section",
+  "sales_invoice",
+  "pos_invoice",
+  "split_from_order",
+  "allergy_notes"
+ ],
+ "fields": [
+  {
+   "default": "ORD-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "ORD-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Outlet",
+   "options": "Hospitality Outlet",
+   "reqd": 1
+  },
+  {
+   "default": "Dine-In",
+   "fieldname": "order_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Order Type",
+   "options": "Dine-In\nTakeaway\nDelivery\nRoom Service\nBar\nCanteen\nCorporate Meal Order",
+   "reqd": 1
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Open\nIn Progress\nReady\nServed\nAwaiting Payment\nPaid\nCharged to Room\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_ro1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.order_type=='Dine-In'",
+   "fieldname": "table",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Table",
+   "options": "Restaurant Table"
+  },
+  {
+   "fieldname": "waiter",
+   "fieldtype": "Link",
+   "label": "Waiter",
+   "options": "User"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "default": "Now",
+   "fieldname": "order_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Order Time"
+  },
+  {
+   "depends_on": "eval:doc.order_type=='Room Service'",
+   "fieldname": "reservation",
+   "fieldtype": "Link",
+   "label": "Hotel Reservation",
+   "options": "Hotel Reservation"
+  },
+  {
+   "depends_on": "eval:doc.order_type=='Room Service'",
+   "fieldname": "guest_folio",
+   "fieldtype": "Link",
+   "label": "Guest Folio",
+   "options": "Guest Folio"
+  },
+  {
+   "depends_on": "eval:doc.order_type=='Room Service'",
+   "fieldname": "room",
+   "fieldtype": "Link",
+   "label": "Room",
+   "options": "Hotel Room"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Order Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Restaurant Order Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Order Totals"
+  },
+  {
+   "default": "0",
+   "fieldname": "subtotal",
+   "fieldtype": "Currency",
+   "label": "Subtotal",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount %"
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount"
+  },
+  {
+   "fieldname": "col_ro_tot",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "service_charge",
+   "fieldtype": "Currency",
+   "label": "Service Charge"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Amount",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "Paid Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "references_section",
+   "fieldtype": "Section Break",
+   "label": "Billing & Kitchen References",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_invoice",
+   "fieldtype": "Link",
+   "label": "POS Invoice",
+   "options": "POS Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "split_from_order",
+   "fieldtype": "Link",
+   "label": "Split From Order",
+   "options": "Restaurant Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "allergy_notes",
+   "fieldtype": "Small Text",
+   "label": "Allergy / Special Instructions"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Restaurant Order",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Waiter",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Cashier",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Bar Staff",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Kitchen Supervisor"
+  },
+  {
+   "read": 1,
+   "role": "Kitchen Staff"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

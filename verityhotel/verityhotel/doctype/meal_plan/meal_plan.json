@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "autoname": "field:plan_name",
+ "creation": "2026-12-28 19:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "plan_name",
+  "company",
+  "property",
+  "outlet",
+  "billing_model",
+  "column_break_mp",
+  "item_code",
+  "price_per_meal",
+  "subsidy_percent",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "plan_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Plan Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "label": "Outlet",
+   "options": "Hospitality Outlet"
+  },
+  {
+   "default": "Prepaid",
+   "fieldname": "billing_model",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Billing Model",
+   "options": "Prepaid\nSubsidised\nEmployer Funded\nPer Meal"
+  },
+  {
+   "fieldname": "column_break_mp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Billing Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "price_per_meal",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Price Per Meal"
+  },
+  {
+   "default": "0",
+   "fieldname": "subsidy_percent",
+   "fieldtype": "Percent",
+   "label": "Employer / Institutional Subsidy %"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Meal Plan",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Cashier"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

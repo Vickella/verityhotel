@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "property",
+  "room",
+  "task_type",
+  "priority",
+  "status",
+  "column_break_hk",
+  "scheduled_date",
+  "assigned_to",
+  "inspected_by",
+  "linen_changed",
+  "amenities_replenished",
+  "linked_task",
+  "checklist_section",
+  "checklist",
+  "maintenance_issue_notes"
+ ],
+ "fields": [
+  {
+   "default": "HK-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "HK-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property",
+   "reqd": 1
+  },
+  {
+   "fieldname": "room",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hotel Room",
+   "options": "Hotel Room",
+   "reqd": 1
+  },
+  {
+   "default": "Checkout Cleaning",
+   "fieldname": "task_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Task Type",
+   "options": "Checkout Cleaning\nStayover Cleaning\nDeep Cleaning\nMaintenance Clearance\nInspection"
+  },
+  {
+   "default": "Medium",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh\nUrgent"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nIn Progress\nInspection Required\nCompleted\nCancelled"
+  },
+  {
+   "fieldname": "column_break_hk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "scheduled_date",
+   "fieldtype": "Date",
+   "label": "Scheduled Date"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned To",
+   "options": "User"
+  },
+  {
+   "fieldname": "inspected_by",
+   "fieldtype": "Link",
+   "label": "Inspected By",
+   "options": "User"
+  },
+  {
+   "default": "0",
+   "fieldname": "linen_changed",
+   "fieldtype": "Check",
+   "label": "Linen Changed"
+  },
+  {
+   "default": "0",
+   "fieldname": "amenities_replenished",
+   "fieldtype": "Check",
+   "label": "Amenities Replenished"
+  },
+  {
+   "fieldname": "linked_task",
+   "fieldtype": "Link",
+   "label": "ERPNext Task",
+   "options": "Task",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checklist_section",
+   "fieldtype": "Section Break",
+   "label": "Cleaning Checklist & Notes"
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Table",
+   "label": "Checklist",
+   "options": "Housekeeping Checklist Item"
+  },
+  {
+   "fieldname": "maintenance_issue_notes",
+   "fieldtype": "Small Text",
+   "label": "Maintenance Issue Reported"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Housekeeping Task",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Housekeeping Supervisor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Housekeeping Staff",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Receptionist",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

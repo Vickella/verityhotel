@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:50:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "property",
+  "outlet",
+  "restaurant_order",
+  "table",
+  "order_type",
+  "column_break_kot",
+  "preparation_station",
+  "station_label",
+  "priority",
+  "status",
+  "submission_time",
+  "completed_time",
+  "idempotency_key",
+  "items_section",
+  "items",
+  "allergy_alerts"
+ ],
+ "fields": [
+  {
+   "default": "KOT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "KOT-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Outlet",
+   "options": "Hospitality Outlet"
+  },
+  {
+   "fieldname": "restaurant_order",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Restaurant Order",
+   "options": "Restaurant Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "table",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Table",
+   "options": "Restaurant Table"
+  },
+  {
+   "fieldname": "order_type",
+   "fieldtype": "Data",
+   "label": "Order Type"
+  },
+  {
+   "fieldname": "column_break_kot",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "preparation_station",
+   "fieldtype": "Link",
+   "label": "Preparation Station",
+   "options": "Preparation Station"
+  },
+  {
+   "fieldname": "station_label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Station"
+  },
+  {
+   "default": "Normal",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Normal\nHigh\nRush"
+  },
+  {
+   "default": "New",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "New\nAccepted\nPreparing\nReady\nServed\nCancelled",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "submission_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Submission Time"
+  },
+  {
+   "fieldname": "completed_time",
+   "fieldtype": "Datetime",
+   "label": "Completed Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Idempotency Key",
+   "unique": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Kitchen Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Kitchen Order Ticket Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allergy_alerts",
+   "fieldtype": "Small Text",
+   "label": "Allergy Alerts"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Kitchen Order Ticket",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Kitchen Supervisor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Kitchen Staff",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Waiter"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}

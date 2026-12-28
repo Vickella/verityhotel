@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "autoname": "format:{outlet}-{table_number}",
+ "creation": "2026-12-28 19:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "table_number",
+  "dining_area",
+  "outlet",
+  "property",
+  "company",
+  "column_break_rtbl",
+  "seating_capacity",
+  "status",
+  "assigned_waiter",
+  "current_order"
+ ],
+ "fields": [
+  {
+   "fieldname": "table_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Table Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dining_area",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Dining Area",
+   "options": "Dining Area"
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Outlet",
+   "options": "Hospitality Outlet",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "outlet.property",
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fetch_from": "outlet.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rtbl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "4",
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Seating Capacity"
+  },
+  {
+   "default": "Available",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Available\nReserved\nOccupied\nOrder in Progress\nAwaiting Payment\nCleaning\nUnavailable",
+   "reqd": 1
+  },
+  {
+   "fieldname": "assigned_waiter",
+   "fieldtype": "Link",
+   "label": "Assigned Waiter",
+   "options": "User"
+  },
+  {
+   "fieldname": "current_order",
+   "fieldtype": "Link",
+   "label": "Current Order",
+   "options": "Restaurant Order"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Restaurant Table",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Restaurant Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Waiter",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Cashier",
+   "write": 1
+  }
+ ],
+ "sort_field": "table_number",
+ "sort_order": "ASC",
+ "states": []
+}

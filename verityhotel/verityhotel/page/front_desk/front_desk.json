@@ -1,0 +1,28 @@
+{
+ "creation": "2026-12-28 19:35:00.000000",
+ "doctype": "Page",
+ "icon": "fa fa-building",
+ "module": "VerityHotel",
+ "name": "front-desk",
+ "owner": "Administrator",
+ "page_name": "front-desk",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Hospitality Administrator"
+  },
+  {
+   "role": "Hotel Manager"
+  },
+  {
+   "role": "Receptionist"
+  },
+  {
+   "role": "Reservations Officer"
+  }
+ ],
+ "standard": "Yes",
+ "title": "Front Desk"
+}

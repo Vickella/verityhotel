@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 19:50:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "qty",
+  "rate",
+  "amount",
+  "modifiers",
+  "notes",
+  "preparation_station",
+  "kot_sent",
+  "kot_status",
+  "is_voided",
+  "is_complimentary"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Menu Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Name"
+  },
+  {
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate"
+  },
+  {
+   "default": "0",
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "modifiers",
+   "fieldtype": "Data",
+   "label": "Modifiers / Add-ons"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Data",
+   "label": "Preparation Notes"
+  },
+  {
+   "fetch_from": "item_code.vh_preparation_station",
+   "fieldname": "preparation_station",
+   "fieldtype": "Link",
+   "label": "Station",
+   "options": "Preparation Station"
+  },
+  {
+   "default": "0",
+   "fieldname": "kot_sent",
+   "fieldtype": "Check",
+   "label": "KOT Sent",
+   "read_only": 1
+  },
+  {
+   "default": "New",
+   "fieldname": "kot_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Kitchen Status",
+   "options": "New\nAccepted\nPreparing\nReady\nServed\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_voided",
+   "fieldtype": "Check",
+   "label": "Voided",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_complimentary",
+   "fieldtype": "Check",
+   "label": "Complimentary"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 19:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Restaurant Order Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

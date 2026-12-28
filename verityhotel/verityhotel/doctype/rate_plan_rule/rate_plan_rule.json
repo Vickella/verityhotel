@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 19:10:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "room_type",
+  "rate_category",
+  "from_date",
+  "to_date",
+  "day_of_week",
+  "min_nights",
+  "customer_group",
+  "customer",
+  "rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "room_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Room Type",
+   "options": "Room Type",
+   "reqd": 1
+  },
+  {
+   "default": "Standard",
+   "fieldname": "rate_category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Rate Category",
+   "options": "Standard\nWeekend\nSeasonal\nCorporate\nGroup\nPromotional\nLong Stay\nDay Use"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date"
+  },
+  {
+   "default": "All",
+   "fieldname": "day_of_week",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Days",
+   "options": "All\nWeekdays\nWeekends"
+  },
+  {
+   "default": "1",
+   "fieldname": "min_nights",
+   "fieldtype": "Int",
+   "label": "Min Nights"
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Nightly Rate",
+   "reqd": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 19:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Rate Plan Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

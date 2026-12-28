@@ -1,0 +1,296 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "event_name",
+  "event_type",
+  "company",
+  "property",
+  "branch",
+  "status",
+  "column_break_eb1",
+  "customer",
+  "venue",
+  "event_date",
+  "start_time",
+  "end_time",
+  "expected_attendees",
+  "actual_attendees",
+  "details_section",
+  "seating_arrangement",
+  "billing_method",
+  "event_coordinator",
+  "col_eb2",
+  "quotation",
+  "sales_invoice",
+  "hotel_reservation",
+  "items_section",
+  "items",
+  "financials_section",
+  "contract_value",
+  "deposit_required",
+  "col_eb_fin",
+  "deposit_received",
+  "outstanding_balance",
+  "requirements_notes"
+ ],
+ "fields": [
+  {
+   "default": "EVT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "EVT-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "event_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Event Name",
+   "reqd": 1
+  },
+  {
+   "default": "Conference",
+   "fieldname": "event_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Event Type",
+   "options": "Conference\nWedding\nCorporate Function\nWorkshop\nBirthday Celebration\nPrivate Dinner\nBanquet\nOutside Catering\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "default": "Inquiry",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Inquiry\nQuotation\nConfirmed\nIn Progress\nCompleted\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_eb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "venue",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Venue",
+   "options": "Event Venue"
+  },
+  {
+   "fieldname": "event_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Event Date",
+   "reqd": 1
+  },
+  {
+   "default": "08:00:00",
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time",
+   "reqd": 1
+  },
+  {
+   "default": "17:00:00",
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time",
+   "reqd": 1
+  },
+  {
+   "default": "50",
+   "fieldname": "expected_attendees",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Expected Attendees"
+  },
+  {
+   "default": "0",
+   "fieldname": "actual_attendees",
+   "fieldtype": "Int",
+   "label": "Actual Attendees"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Arrangement & Linked Documents"
+  },
+  {
+   "fieldname": "seating_arrangement",
+   "fieldtype": "Select",
+   "label": "Seating Arrangement",
+   "options": "\nTheatre\nClassroom\nBoardroom\nU-Shape\nBanquet Rounds\nCocktail"
+  },
+  {
+   "default": "Mixed",
+   "fieldname": "billing_method",
+   "fieldtype": "Select",
+   "label": "Billing Method",
+   "options": "Per Attendee\nVenue Hire\nCatering Package\nFixed Contract\nMixed"
+  },
+  {
+   "fieldname": "event_coordinator",
+   "fieldtype": "Link",
+   "label": "Event Coordinator",
+   "options": "User"
+  },
+  {
+   "fieldname": "col_eb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hotel_reservation",
+   "fieldtype": "Link",
+   "label": "Linked Accommodation Reservation",
+   "options": "Hotel Reservation"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Catering, Venue & Service Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Event Booking Item"
+  },
+  {
+   "fieldname": "financials_section",
+   "fieldtype": "Section Break",
+   "label": "Contract Value & Payments"
+  },
+  {
+   "default": "0",
+   "fieldname": "contract_value",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Contract Value",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "deposit_required",
+   "fieldtype": "Currency",
+   "label": "Deposit Required"
+  },
+  {
+   "fieldname": "col_eb_fin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "deposit_received",
+   "fieldtype": "Currency",
+   "label": "Deposit Received",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "outstanding_balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Outstanding Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requirements_notes",
+   "fieldtype": "Small Text",
+   "label": "Menu, Equipment & Staffing Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Event Booking",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Catering Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Event Coordinator",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Hotel Manager"
+  },
+  {
+   "read": 1,
+   "role": "Cashier"
+  }
+ ],
+ "sort_field": "event_date",
+ "sort_order": "ASC",
+ "states": []
+}

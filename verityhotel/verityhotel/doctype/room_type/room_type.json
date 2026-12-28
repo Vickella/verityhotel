@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "autoname": "field:room_type_name",
+ "creation": "2026-12-28 19:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "room_type_name",
+  "company",
+  "property",
+  "default_item",
+  "column_break_rt",
+  "base_rate",
+  "max_adults",
+  "max_children",
+  "housekeeping_duration_mins",
+  "details_section",
+  "default_bed_configuration",
+  "amenities"
+ ],
+ "fields": [
+  {
+   "fieldname": "room_type_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Room Type Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "default_item",
+   "fieldtype": "Link",
+   "label": "Default Billing Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "base_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Base Nightly Rate"
+  },
+  {
+   "default": "2",
+   "fieldname": "max_adults",
+   "fieldtype": "Int",
+   "label": "Max Adults"
+  },
+  {
+   "default": "1",
+   "fieldname": "max_children",
+   "fieldtype": "Int",
+   "label": "Max Children"
+  },
+  {
+   "default": "30",
+   "fieldname": "housekeeping_duration_mins",
+   "fieldtype": "Int",
+   "label": "Housekeeping Duration (Mins)"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Configuration & Amenities"
+  },
+  {
+   "fieldname": "default_bed_configuration",
+   "fieldtype": "Data",
+   "label": "Default Bed Configuration"
+  },
+  {
+   "fieldname": "amenities",
+   "fieldtype": "Small Text",
+   "label": "Amenities"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Room Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Receptionist"
+  },
+  {
+   "read": 1,
+   "role": "Reservations Officer"
+  },
+  {
+   "read": 1,
+   "role": "Housekeeping Supervisor"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

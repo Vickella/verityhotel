@@ -1,0 +1,19 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-28 20:10:00.000000",
+ "disable_prepared_report": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "VerityHotel",
+ "name": "Daily Restaurant Sales",
+ "ref_doctype": "Restaurant Order",
+ "report_name": "Daily Restaurant Sales",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Hospitality Administrator"},
+  {"role": "Restaurant Manager"},
+  {"role": "Cashier"}
+ ]
+}

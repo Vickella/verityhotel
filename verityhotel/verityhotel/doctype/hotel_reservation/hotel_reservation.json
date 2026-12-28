@@ -1,0 +1,365 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 19:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "property",
+  "branch",
+  "booking_type",
+  "booking_source",
+  "status",
+  "column_break_res1",
+  "customer",
+  "guest",
+  "booking_date",
+  "arrival_date",
+  "departure_date",
+  "num_nights",
+  "num_rooms",
+  "stay_details_section",
+  "num_adults",
+  "num_children",
+  "meal_plan",
+  "rate_plan",
+  "currency",
+  "col_stay_2",
+  "actual_arrival",
+  "actual_departure",
+  "quotation",
+  "sales_order",
+  "guest_folio",
+  "rooms_section",
+  "rooms",
+  "guests_section",
+  "guests",
+  "services_section",
+  "services",
+  "financials_section",
+  "total_amount",
+  "deposit_required",
+  "deposit_received",
+  "col_fin_2",
+  "outstanding_balance",
+  "special_requests",
+  "cancellation_reason"
+ ],
+ "fields": [
+  {
+   "default": "RES-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "RES-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "property.branch",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "default": "Individual",
+   "fieldname": "booking_type",
+   "fieldtype": "Select",
+   "label": "Booking Type",
+   "options": "Individual\nWalk-In\nGroup\nCorporate\nTravel Agent"
+  },
+  {
+   "default": "Direct",
+   "fieldname": "booking_source",
+   "fieldtype": "Select",
+   "label": "Booking Source",
+   "options": "Direct\nWalk-In\nWebsite\nPhone / Email\nTravel Agent\nOTA\nCorporate Contract"
+  },
+  {
+   "default": "Provisional Reservation",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Reservation Status",
+   "options": "Inquiry\nQuotation\nProvisional Reservation\nConfirmed Reservation\nChecked In\nChecked Out\nClosed\nCancelled\nNo-Show\nWaitlisted\nExpired",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_res1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer / Booking Party",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guest",
+   "fieldtype": "Link",
+   "label": "Primary Guest Profile",
+   "options": "Guest Profile"
+  },
+  {
+   "default": "Today",
+   "fieldname": "booking_date",
+   "fieldtype": "Date",
+   "label": "Booking Date"
+  },
+  {
+   "fieldname": "arrival_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expected Arrival Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "departure_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expected Departure Date",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "num_nights",
+   "fieldtype": "Int",
+   "label": "Number of Nights",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "num_rooms",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Number of Rooms",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stay_details_section",
+   "fieldtype": "Section Break",
+   "label": "Stay, Rate Plan & Linked Documents"
+  },
+  {
+   "default": "1",
+   "fieldname": "num_adults",
+   "fieldtype": "Int",
+   "label": "Adults"
+  },
+  {
+   "default": "0",
+   "fieldname": "num_children",
+   "fieldtype": "Int",
+   "label": "Children"
+  },
+  {
+   "default": "Room Only",
+   "fieldname": "meal_plan",
+   "fieldtype": "Select",
+   "label": "Meal Plan",
+   "options": "Room Only\nBed & Breakfast\nHalf Board\nFull Board\nAll Inclusive"
+  },
+  {
+   "fieldname": "rate_plan",
+   "fieldtype": "Link",
+   "label": "Rate Plan",
+   "options": "Rate Plan"
+  },
+  {
+   "fetch_from": "property.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "col_stay_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_arrival",
+   "fieldtype": "Datetime",
+   "label": "Actual Arrival",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_departure",
+   "fieldtype": "Datetime",
+   "label": "Actual Departure",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "guest_folio",
+   "fieldtype": "Link",
+   "label": "Guest Folio",
+   "options": "Guest Folio",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rooms_section",
+   "fieldtype": "Section Break",
+   "label": "Rooms"
+  },
+  {
+   "fieldname": "rooms",
+   "fieldtype": "Table",
+   "label": "Rooms",
+   "options": "Reservation Room",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guests_section",
+   "fieldtype": "Section Break",
+   "label": "Occupants / Guests",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "guests",
+   "fieldtype": "Table",
+   "label": "Guests",
+   "options": "Reservation Guest"
+  },
+  {
+   "fieldname": "services_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Services",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "services",
+   "fieldtype": "Table",
+   "label": "Additional Services",
+   "options": "Reservation Service"
+  },
+  {
+   "fieldname": "financials_section",
+   "fieldtype": "Section Break",
+   "label": "Booking Value & Settlement"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Booking Value",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "deposit_required",
+   "fieldtype": "Currency",
+   "label": "Deposit Required"
+  },
+  {
+   "default": "0",
+   "fieldname": "deposit_received",
+   "fieldtype": "Currency",
+   "label": "Deposit Received",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_fin_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "outstanding_balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Outstanding Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "special_requests",
+   "fieldtype": "Small Text",
+   "label": "Special Requests"
+  },
+  {
+   "depends_on": "eval:in_list(['Cancelled', 'No-Show'], doc.status)",
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation / No-Show Reason"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 19:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Hotel Reservation",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Receptionist",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Reservations Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Cashier"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
