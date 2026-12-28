@@ -22,10 +22,12 @@ def ensure_workspace(company=None):
 	evt_on = cint(settings.enable_catering_events) if settings else 1
 	hk_on = (cint(settings.enable_housekeeping) and acc_on) if settings else 1
 	kds_on = (cint(settings.enable_kitchen_display) and rest_on) if settings else 1
+	pos_on = cint(settings.enable_veritypos_integration) if settings else 1
 
 	blocks = []
 	shortcuts = []
 	cards = []
+	links = []
 
 	blocks.append(
 		{
@@ -52,92 +54,160 @@ def ensure_workspace(company=None):
 			)
 			cards.append({"number_card_name": nc["label"], "label": nc["label"]})
 
-	if acc_on:
-		blocks.append(
-			{
-				"id": "vh_hdr_acc",
-				"type": "header",
-				"data": {"text": '<span class="h4"><b>Accommodation & Front Desk</b></span>', "col": 12},
-			}
-		)
-		acc_shortcuts = [
-			("Front Desk", "front-desk", "Page"),
-			("Hotel Reservation", "Hotel Reservation", "DocType"),
-			("Guest Folio", "Guest Folio", "DocType"),
-			("Hotel Room", "Hotel Room", "DocType"),
-			("Night Audit", "Night Audit", "DocType"),
-		]
-		if hk_on:
-			acc_shortcuts.append(("Housekeeping Task", "Housekeeping Task", "DocType"))
-		for label, link_to, stype in acc_shortcuts:
-			blocks.append(
-				{"id": f"vh_sc_{link_to.lower().replace(' ', '_')}", "type": "shortcut", "data": {"shortcut_name": label, "col": 4}}
-			)
-			shortcuts.append({"label": label, "link_to": link_to, "type": stype})
-
-	if rest_on:
-		blocks.append(
-			{
-				"id": "vh_hdr_rest",
-				"type": "header",
-				"data": {"text": '<span class="h4"><b>Restaurant & Kitchen</b></span>', "col": 12},
-			}
-		)
-		rest_shortcuts = [
-			("Restaurant Order", "Restaurant Order", "DocType"),
-			("Restaurant Table", "Restaurant Table", "DocType"),
-			("Menu Items", "Item", "DocType"),
-			("Meal Bundles", "Product Bundle", "DocType"),
-		]
-		if kds_on:
-			rest_shortcuts.append(("Kitchen Display", "kitchen-display", "Page"))
-			rest_shortcuts.append(("Kitchen Order Ticket", "Kitchen Order Ticket", "DocType"))
-		for label, link_to, stype in rest_shortcuts:
-			blocks.append(
-				{"id": f"vh_sc_{link_to.lower().replace(' ', '_')}", "type": "shortcut", "data": {"shortcut_name": label, "col": 4}}
-			)
-			shortcuts.append({"label": label, "link_to": link_to, "type": stype})
-
-	if evt_on:
-		blocks.append(
-			{
-				"id": "vh_hdr_evt",
-				"type": "header",
-				"data": {"text": '<span class="h4"><b>Catering & Events</b></span>', "col": 12},
-			}
-		)
-		for label, link_to, stype in [
-			("Event Booking", "Event Booking", "DocType"),
-			("Event Venue", "Event Venue", "DocType"),
-		]:
-			blocks.append(
-				{"id": f"vh_sc_{link_to.lower().replace(' ', '_')}", "type": "shortcut", "data": {"shortcut_name": label, "col": 4}}
-			)
-			shortcuts.append({"label": label, "link_to": link_to, "type": stype})
-
 	blocks.append(
 		{
-			"id": "vh_hdr_cfg",
+			"id": "vh_hdr_quick",
 			"type": "header",
-			"data": {"text": '<span class="h4"><b>Finance, Reports & Configuration</b></span>', "col": 12},
+			"data": {"text": '<span class="h4"><b>Quick Actions</b></span>', "col": 12},
 		}
 	)
-	for label, link_to, stype in [
-		("VerityHotel Settings", "VerityHotel Settings", "DocType"),
-		("Hospitality Property", "Hospitality Property", "DocType"),
-		("Hospitality Outlet", "Hospitality Outlet", "DocType"),
-		("Occupancy & Revenue", "Occupancy and Revenue Analysis", "Report"),
-		("Revenue by Stream", "Hospitality Revenue by Stream", "Report"),
-	]:
-		blocks.append(
-			{"id": f"vh_sc_{link_to.lower().replace(' ', '_')}", "type": "shortcut", "data": {"shortcut_name": label, "col": 4}}
+
+	quick_shortcuts = []
+	if acc_on:
+		quick_shortcuts.extend(
+			[
+				("Front Desk", "front-desk", "Page", None),
+				("Hotel Reservation", "Hotel Reservation", "DocType", None),
+				("Guest Folio", "Guest Folio", "DocType", None),
+			]
 		)
-		shortcuts.append({"label": label, "link_to": link_to, "type": stype})
+	if rest_on:
+		quick_shortcuts.append(("Restaurant Order", "Restaurant Order", "DocType", None))
+		if kds_on:
+			quick_shortcuts.append(("Kitchen Display", "kitchen-display", "Page", None))
+		if pos_on:
+			quick_shortcuts.append(("Open VerityPOS", "", "URL", "/pos"))
+	if evt_on:
+		quick_shortcuts.append(("Event Booking", "Event Booking", "DocType", None))
+	quick_shortcuts.append(("VerityHotel Settings", "VerityHotel Settings", "DocType", None))
+
+	for label, link_to, stype, url in quick_shortcuts:
+		sc_id = label.lower().replace(" ", "_")
+		blocks.append(
+			{"id": f"vh_sc_{sc_id}", "type": "shortcut", "data": {"shortcut_name": label, "col": 3}}
+		)
+		sc_row = {"label": label, "type": stype}
+		if stype == "URL":
+			sc_row["url"] = url
+		else:
+			sc_row["link_to"] = link_to
+		shortcuts.append(sc_row)
+
+	# Structured Link Cards (matching ERPNext Accounting / Selling layout)
+	blocks.append(
+		{
+			"id": "vh_hdr_modules",
+			"type": "header",
+			"data": {"text": '<span class="h4"><b>Operations, Reports & Setup</b></span>', "col": 12},
+		}
+	)
+
+	card_defs = []
+	if acc_on:
+		acc_links = [
+			("Hotel Reservation", "DocType"),
+			("Guest Folio", "DocType"),
+			("Guest Profile", "DocType"),
+			("Hotel Room", "DocType"),
+			("Room Type", "DocType"),
+			("Rate Plan", "DocType"),
+			("Night Audit", "DocType"),
+		]
+		if hk_on:
+			acc_links.extend(
+				[
+					("Housekeeping Task", "DocType"),
+					("Lost and Found", "DocType"),
+					("Laundry Request", "DocType"),
+				]
+			)
+		card_defs.append(("Accommodation", acc_links))
+
+	if rest_on:
+		rest_links = [
+			("Restaurant Order", "DocType"),
+			("Restaurant Table", "DocType"),
+			("Dining Area", "DocType"),
+			("Table Reservation", "DocType"),
+			("Menu Category", "DocType"),
+			("Preparation Station", "DocType"),
+			("Product Bundle", "DocType"),
+		]
+		if kds_on:
+			rest_links.append(("Kitchen Order Ticket", "DocType"))
+		if cint(settings.enable_meal_plans) if settings else 1:
+			rest_links.extend([("Meal Plan", "DocType"), ("Meal Subscription", "DocType")])
+		card_defs.append(("Restaurant & Food Service", rest_links))
+
+	if evt_on:
+		card_defs.append(
+			(
+				"Catering & Events",
+				[
+					("Event Booking", "DocType"),
+					("Event Venue", "DocType"),
+				],
+			)
+		)
+
+	report_links = [("Hospitality Revenue by Stream", "Report")]
+	if acc_on:
+		report_links.extend(
+			[
+				("Occupancy and Revenue Analysis", "Report"),
+				("Guest Ledger and Folio Summary", "Report"),
+				("Room Availability and Housekeeping Status", "Report"),
+			]
+		)
+	if rest_on:
+		report_links.extend(
+			[
+				("Daily Restaurant Sales", "Report"),
+				("Meal Cost and Profitability", "Report"),
+				("Ingredient Consumption and Wastage", "Report"),
+			]
+		)
+	if evt_on:
+		report_links.append(("Event Profitability Analysis", "Report"))
+	card_defs.append(("Reports & Analytics", report_links))
+
+	card_defs.append(
+		(
+			"Setup & Controls",
+			[
+				("VerityHotel Settings", "DocType"),
+				("Hospitality Property", "DocType"),
+				("Hospitality Outlet", "DocType"),
+				("Hospitality Audit Log", "DocType"),
+				("POS Profile", "DocType"),
+			],
+		)
+	)
+
+	for card_title, card_items in card_defs:
+		blocks.append(
+			{
+				"id": f"vh_card_{card_title.lower().replace(' ', '_').replace('&', 'and')}",
+				"type": "card",
+				"data": {"card_name": card_title, "col": 4},
+			}
+		)
+		links.append({"type": "Card Break", "label": card_title, "link_count": len(card_items)})
+		for item_label, link_type in card_items:
+			links.append(
+				{
+					"type": "Link",
+					"label": item_label,
+					"link_to": item_label,
+					"link_type": link_type,
+				}
+			)
 
 	if frappe.db.exists("Workspace", "VerityHotel"):
 		ws = frappe.get_doc("Workspace", "VerityHotel")
 		ws.shortcuts = []
 		ws.number_cards = []
+		ws.links = []
 	else:
 		ws = frappe.new_doc("Workspace")
 		ws.label = "VerityHotel"
@@ -153,6 +223,8 @@ def ensure_workspace(company=None):
 		ws.append("shortcuts", sc)
 	for c in cards:
 		ws.append("number_cards", c)
+	for ln in links:
+		ws.append("links", ln)
 	ws.save(ignore_permissions=True)
 
 

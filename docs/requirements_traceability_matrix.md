@@ -1,0 +1,16 @@
+# Requirements Traceability Matrix
+
+| Requirement Area | Status | DocTypes / Modules | Interfaces / Reports | Test Coverage |
+|---|---|---|---|---|
+| Modular Config (`VerityHotel Settings`) | Fully implemented and verified | `VerityHotel Settings`, `feature_guard.py` | Workspace dynamic sync, `guided_setup.py` | `test_01_all_8_business_configurations_and_workspace_visibility`, `test_01_feature_dependency_and_server_guard`, `test_02_disabled_feature_blocks_document_creation` |
+| Multi-Company, Branch & Outlet | Fully implemented and verified | `Hospitality Property`, `Hospitality Outlet` | Dimension validation on Sales/POS | `test_verityhotel_e2e.py`, `test_advanced_uat.py` |
+| Accommodation, Rates & Availability | Fully implemented and verified | `Room Type`, `Hotel Room`, `Rate Plan`, `Hotel Reservation` | `availability.py`, `rates.py`, `front-desk` | `test_03_accommodation_reservation_folio_deposit_and_checkout`, `test_03_corporate_3_room_4_night_integrated_scenario` |
+| Guest Folios & Front Desk | Fully implemented and verified | `Guest Profile`, `Guest Folio`, `Guest Folio Entry` | `/app/front-desk`, `Guest Folio Statement` | `test_03_*`, `test_07_front_desk_and_reports_execution`, Browser UAT |
+| Housekeeping & Laundry | Fully implemented and verified | `Housekeeping Task`, `Lost and Found`, `Laundry Request` | `Room Availability and Housekeeping Status` | `test_03_*` (auto-task on checkout, Dirty status) |
+| Restaurant, Tables & KDS | Fully implemented and verified | `Dining Area`, `Restaurant Table`, `Table Reservation`, `Restaurant Order`, `Kitchen Order Ticket` | `/app/kitchen-display`, `Daily Restaurant Sales` | `test_04_restaurant_order_to_veritypos_and_duplicate_prevention`, `test_03_void_and_discount_audit_controls`, Browser UAT |
+| VerityPOS (`pos_next`) & Product Bundles | Fully implemented and verified (Backend/API); SPA build pending network | Native `Item`, `Product Bundle`, `Sales Invoice` (`is_pos=1`) | `veritypos.py`, `pos_next.api.items.get_items` | `test_02_pos_product_bundle_and_mixed_sale_stock_deduction`, `test_06_pos_next_item_visibility_and_bundle_availability`, `test_02_uom_conversion_and_stock_ledger_value_reconciliation` |
+| Canteen & Meal Plans | Fully implemented and verified | `Meal Plan`, `Meal Subscription` | Consolidated `Sales Invoice` | `test_02_disabled_feature_blocks_document_creation` |
+| Catering, Conferences & Events | Fully implemented and verified | `Event Venue`, `Event Booking` | `Event Profitability Analysis` | `test_05_wastage_event_and_night_audit` |
+| Night Audit & Reports | Fully implemented and verified | `Night Audit`, 8 Script Reports | `Occupancy and Revenue Analysis`, `Hospitality Revenue by Stream`, etc. | `test_05_wastage_event_and_night_audit`, `test_05_all_8_reports_execute_cleanly` |
+| Security & Internal Controls | Fully implemented and verified | `Hospitality Audit Log`, 16 Roles | Server-side `require_feature` & role checks | `test_04_role_based_security_and_negative_tests` |
+| External Integrations (`frappe_fiscalisation`, Paynow, OTAs) | Optional external integration | `VerityHotel Settings` flags | Documented contracts, disabled by default | Config & dependency checks verified |

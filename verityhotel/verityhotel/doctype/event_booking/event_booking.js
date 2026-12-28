@@ -1,0 +1,34 @@
+frappe.ui.form.on("Event Booking", {
+  refresh(frm) {
+    if (frm.is_new()) return;
+    if (["Inquiry", "Quotation"].includes(frm.doc.status)) {
+      frm.add_custom_button(__("Confirm Event"), () => {
+        frm.call("confirm_event").then(() => frm.reload_doc());
+      }).addClass("btn-primary");
+    }
+    if (!frm.doc.quotation && frm.doc.status !== "Cancelled") {
+      frm.add_custom_button(__("Create Quotation"), () => {
+        frm.call("create_quotation").then((r) => {
+          if (r.message) frappe.set_route("Form", "Quotation", r.message);
+        });
+      }, __("Actions"));
+    }
+    if (frm.doc.status !== "Cancelled") {
+      frm.add_custom_button(__("Record Deposit"), () => {
+        frappe.prompt(
+          [
+            { fieldname: "amount", fieldtype: "Currency", label: __("Deposit Amount"), reqd: 1, default: frm.doc.deposit_required || frm.doc.outstanding_balance },
+            { fieldname: "mode_of_payment", fieldtype: "Link", options: "Mode of Payment", label: __("Mode of Payment") },
+          ],
+          (v) => frm.call("create_deposit_payment_entry", v).then(() => frm.reload_doc()),
+          __("Record Event Deposit")
+        );
+      }, __("Actions"));
+    }
+    if (!frm.doc.sales_invoice && ["Confirmed", "In Progress", "Completed"].includes(frm.doc.status)) {
+      frm.add_custom_button(__("Generate Final Invoice"), () => {
+        frm.call("generate_final_invoice", { submit: 1, allocate_advances: 1 }).then(() => frm.reload_doc());
+      }).addClass("btn-primary");
+    }
+  },
+});

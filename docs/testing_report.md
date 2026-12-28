@@ -1,17 +1,13 @@
 # Automated Testing Report
 
-**Site:** `verityhotel.local` (Frappe `15.111.1`, ERPNext `15.111.0`, POS Next `3.0.0`, VerityHotel `1.0.0`)
+**Site:** `verityhotel.local` (Frappe `15.111.1`, ERPNext `15.111.0`, POS Next `3.0.0`, VerityHotel `1.1.0`)
 **Command:** `bench --site verityhotel.local run-tests --app verityhotel`
-**Result:** **10 tests ran in 37.145s — OK (0 failures, 0 errors)**
+**Result:** **15 tests ran in 38.626s — OK (0 failures, 0 errors)**
 
-## Covered Test Cases
-1. `TestSecurityAndConfig.test_01_feature_dependency_and_server_guard` — Verified `enable_room_service` requires `enable_accommodation` and `enable_restaurant`.
-2. `TestSecurityAndConfig.test_02_disabled_feature_blocks_document_creation` — Verified disabled `enable_meal_plans` raises `frappe.PermissionError` on `Meal Plan` creation.
-3. `TestSecurityAndConfig.test_03_void_and_discount_audit_controls` — Verified item void requires a reason and writes to `Hospitality Audit Log`.
-4. `TestVerityHotelE2E.test_01_meal_costing_and_product_bundle` — Verified `Product Bundle` meal costing (`Chicken and Chips`: ingredient cost 2.30, selling price 8.00, gross profit 5.70).
-5. `TestVerityHotelE2E.test_02_pos_product_bundle_and_mixed_sale_stock_deduction` — Verified mixed VerityPOS `Sales Invoice` (`is_pos=1, update_stock=1`) with 5 Product Bundle meals, 2 stock sodas, and 1 non-stock laundry service; confirmed exact-once ingredient deduction (1.25 Kg raw chicken) and balanced GL entries.
-6. `TestVerityHotelE2E.test_03_accommodation_reservation_folio_deposit_and_checkout` — Verified 4-night reservation, double-booking rejection, advance deposit `Payment Entry` (120.00), check-in, `Guest Folio` creation with advance pull-in, room-service KOT + `charge_to_room`, check-out, `Dirty` housekeeping status, and single `Sales Invoice` (248.00).
-7. `TestVerityHotelE2E.test_04_restaurant_order_to_veritypos_and_duplicate_prevention` — Verified `get_restaurant_order_for_pos`, `settle_order_via_pos`, and duplicate billing rejection.
-8. `TestVerityHotelE2E.test_05_wastage_event_and_night_audit` — Verified Product Bundle `Material Issue` wastage `Stock Entry`, `Event Venue` conflict rejection, and idempotent `Night Audit` completion.
-9. `TestVerityHotelE2E.test_06_pos_next_item_visibility_and_bundle_availability` — Verified `pos_next.api.items.get_items` returns Product Bundle items (`is_bundle=True`, `actual_qty > 0`), non-stock service items, and stock items.
-10. `TestVerityHotelE2E.test_07_front_desk_and_reports_execution` — Verified `get_front_desk_dashboard` and all 5 Script Reports execute cleanly.
+## Test Suites
+- `verityhotel.verityhotel.tests.test_security_and_config` (3 tests): feature dependencies, server-side `PermissionError` on disabled modules, mandatory void reasons & `Hospitality Audit Log`.
+- `verityhotel.verityhotel.tests.test_verityhotel_e2e` (7 tests): Product Bundle costing, mixed VerityPOS `Sales Invoice` (Bundle + Stock + Service), accommodation reservation/deposit/folio/room-service/checkout, `settle_order_via_pos` & duplicate billing prevention, wastage `Stock Entry`, `Event Venue` conflict & `Night Audit`, `pos_next.api.items.get_items`, Front Desk & Script Reports.
+- `verityhotel.verityhotel.tests.test_advanced_uat` (5 tests): all 8 business configurations & Workspace visibility, UOM conversion (`250 Gram` -> `0.25 Kg`) & `Stock Ledger Entry` / `GL Entry` reconciliation, 3-room 4-night corporate integrated scenario with stay extension & split POS/folio billing, role-based security negative tests (`Waiter`, `Kitchen Staff`), and all 8 Script Reports.
+
+## VerityPOS (`pos_next`) Regression Check
+- Ran `bench --site verityhotel.local run-tests --app pos_next --module pos_next.test_packed_items_regression`: `test_two_bundle_lines_repeated_save_no_duplicate_packed_items` and `test_one_bundle_line_save_submit` passed; 1 test in `pos_next` failed due to `pos_next`'s own fixture hardcoding `currency="INR"` against a `USD` company.

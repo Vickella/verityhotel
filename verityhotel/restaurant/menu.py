@@ -151,12 +151,25 @@ def create_or_update_meal(
 			pb = frappe.new_doc("Product Bundle")
 			pb.new_item_code = item.name
 		for c in components:
+			stock_uom = frappe.db.get_value("Item", c["item_code"], "stock_uom")
+			req_uom = c.get("uom") or stock_uom
+			qty_in_stock_uom = flt(c["qty"])
+			if req_uom and stock_uom and req_uom != stock_uom:
+				conv = flt(
+					frappe.db.get_value(
+						"UOM Conversion Detail",
+						{"parent": c["item_code"], "uom": req_uom},
+						"conversion_factor",
+					)
+					or 1.0
+				)
+				qty_in_stock_uom = flt(c["qty"]) * conv
 			pb.append(
 				"items",
 				{
 					"item_code": c["item_code"],
-					"qty": flt(c["qty"]),
-					"uom": c.get("uom") or frappe.db.get_value("Item", c["item_code"], "stock_uom"),
+					"qty": qty_in_stock_uom,
+					"uom": stock_uom,
 				},
 			)
 		pb.save(ignore_permissions=True)
