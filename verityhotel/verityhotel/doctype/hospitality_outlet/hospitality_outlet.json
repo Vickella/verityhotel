@@ -164,5 +164,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "outlet_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "outlet_name,outlet_type"
 }

@@ -84,6 +84,57 @@ class GuestFolio(Document):
 		return self.balance
 
 	@frappe.whitelist()
+	def receive_payment(self, amount, mode_of_payment=None, reference_no=None, remarks=None, submit=1):
+		"""Receive payment on Guest Folio, allocating to an unpaid Sales Invoice if present or recording an advance."""
+		amt = flt(amount, 2)
+		if amt <= 0:
+			frappe.throw(_("Payment amount must be greater than zero."))
+		if flt(self.balance) > 0 and amt > flt(self.balance) + 0.01:
+			frappe.throw(_("Payment amount {0} exceeds folio balance of {1}.").format(amt, self.balance))
+
+		if self.reservation:
+			res_doc = frappe.get_doc("Hotel Reservation", self.reservation)
+			return res_doc.receive_payment(
+				amount=amt,
+				mode_of_payment=mode_of_payment,
+				reference_no=reference_no,
+				remarks=remarks or f"Folio Payment for {self.name}",
+				submit=submit,
+			)
+
+		prop = frappe.get_cached_doc("Hospitality Property", self.property)
+		mop = mode_of_payment or prop.default_mode_of_payment or frappe.db.get_value(
+			"Mode of Payment", {"enabled": 1}, "name"
+		)
+		paid_to = frappe.db.get_value(
+			"Mode of Payment Account", {"parent": mop, "company": self.company}, "default_account"
+		) or frappe.db.get_value("Company", self.company, "default_cash_account")
+		paid_from = frappe.db.get_value("Company", self.company, "default_receivable_account")
+
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Receive"
+		pe.company = self.company
+		pe.posting_date = today()
+		pe.mode_of_payment = mop
+		pe.party_type = "Customer"
+		pe.party = self.customer
+		pe.paid_from = paid_from
+		pe.paid_to = paid_to
+		pe.paid_amount = amt
+		pe.received_amount = amt
+		pe.cost_center = prop.cost_center
+		if reference_no:
+			pe.reference_no = reference_no
+			pe.reference_date = today()
+		pe.vh_guest_folio = self.name
+		pe.remarks = remarks or f"Folio Payment for {self.name}"
+		pe.insert(ignore_permissions=True)
+		if cint(submit):
+			pe.submit()
+		self.reload()
+		return {"payment_entry": pe.name, "allocated_to_invoice": None}
+
+	@frappe.whitelist()
 	def generate_sales_invoice(self, submit=1, allocate_advances=1):
 		"""Generate a native ERPNext Sales Invoice for all un-invoiced folio charges (idempotent per row)."""
 		if self.status == "Closed":

@@ -22,7 +22,8 @@
   "idempotency_key",
   "items_section",
   "items",
-  "allergy_alerts"
+  "allergy_alerts",
+  "title"
  ],
  "fields": [
   {
@@ -141,6 +142,14 @@
    "fieldname": "allergy_alerts",
    "fieldtype": "Small Text",
    "label": "Allergy Alerts"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -187,5 +196,8 @@
  ],
  "sort_field": "creation",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,restaurant_order,outlet,status"
 }

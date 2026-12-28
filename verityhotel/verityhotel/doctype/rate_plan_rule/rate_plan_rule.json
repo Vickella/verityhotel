@@ -7,16 +7,17 @@
  "field_order": [
   "room_type",
   "rate_category",
+  "rate",
   "from_date",
   "to_date",
   "day_of_week",
   "min_nights",
   "customer_group",
-  "customer",
-  "rate"
+  "customer"
  ],
  "fields": [
   {
+   "columns": 2,
    "fieldname": "room_type",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -25,6 +26,7 @@
    "reqd": 1
   },
   {
+   "columns": 2,
    "default": "Standard",
    "fieldname": "rate_category",
    "fieldtype": "Select",
@@ -33,18 +35,29 @@
    "options": "Standard\nWeekend\nSeasonal\nCorporate\nGroup\nPromotional\nLong Stay\nDay Use"
   },
   {
+   "columns": 2,
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Nightly Rate",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
    "fieldname": "from_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "From Date"
   },
   {
+   "columns": 1,
    "fieldname": "to_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "To Date"
   },
   {
+   "columns": 1,
    "default": "All",
    "fieldname": "day_of_week",
    "fieldtype": "Select",
@@ -69,18 +82,11 @@
    "fieldtype": "Link",
    "label": "Customer",
    "options": "Customer"
-  },
-  {
-   "fieldname": "rate",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Nightly Rate",
-   "reqd": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-12-28 19:10:00.000000",
+ "modified": "2026-12-29 01:10:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",
  "name": "Rate Plan Rule",

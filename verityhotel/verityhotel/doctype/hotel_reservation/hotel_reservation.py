@@ -56,9 +56,23 @@ class HotelReservation(Document):
 			svc.amount = flt(flt(svc.qty) * flt(svc.rate), 2)
 			total += svc.amount
 
+		accomm_total = sum(flt(r.amount) for r in self.rooms)
+		svc_total = sum(flt(s.amount) for s in self.services)
+		self.accommodation_amount = flt(accomm_total, 2)
+		self.additional_charges = flt(svc_total, 2)
 		self.num_adults = total_adults or self.num_adults or 1
 		self.num_children = total_children
 		self.total_amount = flt(total, 2)
+
+		if self.name and frappe.db.exists("Hotel Reservation", self.name):
+			inv_total = frappe.db.sql(
+				"""
+				SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Invoice`
+				WHERE docstatus = 1 AND (vh_reservation = %s OR vh_guest_folio = %s)
+				""",
+				(self.name, self.guest_folio or ""),
+			)[0][0]
+			self.total_invoiced = flt(inv_total, 2)
 
 		settings = get_settings(company=self.company, property_name=self.property)
 		if settings and not flt(self.deposit_required) and settings.reservation_confirmation_policy == "Partial Deposit":
@@ -67,6 +81,12 @@ class HotelReservation(Document):
 			self.deposit_required = self.total_amount
 
 		self.outstanding_balance = flt(self.total_amount - flt(self.deposit_received), 2)
+		if flt(self.total_amount) > 0 and flt(self.outstanding_balance) <= 0.01:
+			self.payment_status = "Paid"
+		elif flt(self.deposit_received) > 0:
+			self.payment_status = "Partially Paid"
+		else:
+			self.payment_status = "Unpaid"
 
 	def _validate_room_assignments(self):
 		for row in self.rooms:
@@ -319,24 +339,99 @@ class HotelReservation(Document):
 		self.save(ignore_permissions=True)
 
 	@frappe.whitelist()
-	def create_deposit_payment_entry(self, amount, mode_of_payment=None, submit=1):
-		"""Create a native ERPNext Customer Advance Payment Entry (does NOT recognise revenue)."""
+	def receive_payment(
+		self,
+		amount,
+		mode_of_payment=None,
+		paid_to=None,
+		reference_no=None,
+		reference_date=None,
+		remarks=None,
+		submit=1,
+	):
+		"""Intelligently receive payment: allocate to an outstanding Sales Invoice if one exists, else record Customer Advance."""
 		amt = flt(amount, 2)
 		if amt <= 0:
-			frappe.throw(_("Deposit amount must be greater than zero."))
+			frappe.throw(_("Payment amount must be greater than zero."))
 
 		prop = frappe.get_cached_doc("Hospitality Property", self.property)
-		mop = mode_of_payment or prop.default_mode_of_payment
-		if not mop:
-			mop = frappe.db.get_value("Mode of Payment", {"enabled": 1}, "name")
-		paid_to = frappe.db.get_value(
-			"Mode of Payment Account", {"parent": mop, "company": self.company}, "default_account"
+		mop = mode_of_payment or prop.default_mode_of_payment or frappe.db.get_value(
+			"Mode of Payment", {"enabled": 1}, "name"
 		)
 		if not paid_to:
-			paid_to = frappe.db.get_value("Company", self.company, "default_cash_account")
+			paid_to = frappe.db.get_value(
+				"Mode of Payment Account", {"parent": mop, "company": self.company}, "default_account"
+			) or frappe.db.get_value("Company", self.company, "default_cash_account")
+
+		# Check if an unpaid submitted Sales Invoice exists for this reservation / folio
+		unpaid_si = frappe.db.sql(
+			"""
+			SELECT name, outstanding_amount FROM `tabSales Invoice`
+			WHERE docstatus = 1 AND outstanding_amount > 0.01
+			  AND (vh_reservation = %s OR (%s != '' AND vh_guest_folio = %s))
+			ORDER BY posting_date ASC, creation ASC
+			LIMIT 1
+			""",
+			(self.name, self.guest_folio or "", self.guest_folio or ""),
+			as_dict=True,
+		)
+
+		if unpaid_si:
+			si_name = unpaid_si[0].name
+			si_out = flt(unpaid_si[0].outstanding_amount, 2)
+			if amt > si_out + 0.01:
+				frappe.throw(
+					_("Payment amount {0} exceeds the outstanding invoice balance of {1} on {2}.").format(
+						amt, si_out, si_name
+					)
+				)
+			from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+			pe = get_payment_entry("Sales Invoice", si_name, party_amount=amt)
+			pe.mode_of_payment = mop
+			if paid_to:
+				pe.paid_to = paid_to
+			pe.posting_date = today()
+			if reference_no:
+				pe.reference_no = reference_no
+				pe.reference_date = reference_date or today()
+			pe.vh_reservation = self.name
+			pe.vh_guest_folio = self.guest_folio
+			pe.remarks = remarks or f"Payment for Invoice {si_name} (Reservation {self.name})"
+			pe.insert(ignore_permissions=True)
+			if cint(submit):
+				pe.submit()
+			if self.guest_folio:
+				folio = frappe.get_doc("Guest Folio", self.guest_folio)
+				if not any(e.payment_entry == pe.name for e in folio.entries):
+					folio.append(
+						"entries",
+						{
+							"posting_date": pe.posting_date,
+							"entry_type": "Payment",
+							"category": "Payment",
+							"description": f"Payment Entry {pe.name} ({mop or ''})",
+							"qty": 1,
+							"rate": amt,
+							"amount": amt,
+							"payment_entry": pe.name,
+							"sales_invoice": si_name,
+						},
+					)
+					folio.save(ignore_permissions=True)
+			self.reload()
+			self._sync_payment_summary()
+			return {"payment_entry": pe.name, "allocated_to_invoice": si_name}
+
+		# No unpaid invoice yet -> record Customer Advance / Deposit
+		if flt(self.total_amount) > 0 and amt > flt(self.outstanding_balance) + 0.01:
+			frappe.throw(
+				_("Payment amount {0} exceeds the remaining booking balance of {1}.").format(
+					amt, self.outstanding_balance
+				)
+			)
 
 		paid_from = frappe.db.get_value("Company", self.company, "default_receivable_account")
-
 		pe = frappe.new_doc("Payment Entry")
 		pe.payment_type = "Receive"
 		pe.company = self.company
@@ -349,13 +444,56 @@ class HotelReservation(Document):
 		pe.paid_amount = amt
 		pe.received_amount = amt
 		pe.cost_center = prop.cost_center
+		if reference_no:
+			pe.reference_no = reference_no
+			pe.reference_date = reference_date or today()
 		pe.vh_reservation = self.name
 		pe.vh_guest_folio = self.guest_folio
-		pe.remarks = f"Advance deposit for Reservation {self.name}"
+		pe.remarks = remarks or f"Advance deposit for Reservation {self.name}"
 		pe.insert(ignore_permissions=True)
 		if cint(submit):
 			pe.submit()
-		return pe.name
+		self.reload()
+		self._sync_payment_summary()
+		return {"payment_entry": pe.name, "allocated_to_invoice": None}
+
+	def _sync_payment_summary(self):
+		paid_res = frappe.db.sql(
+			"""
+			SELECT COALESCE(SUM(paid_amount), 0) FROM `tabPayment Entry`
+			WHERE docstatus = 1 AND payment_type = 'Receive'
+			  AND (vh_reservation = %s OR (%s != '' AND vh_guest_folio = %s))
+			""",
+			(self.name, self.guest_folio or "", self.guest_folio or ""),
+		)[0][0]
+		inv_total = frappe.db.sql(
+			"""
+			SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Invoice`
+			WHERE docstatus = 1 AND (vh_reservation = %s OR (%s != '' AND vh_guest_folio = %s))
+			""",
+			(self.name, self.guest_folio or "", self.guest_folio or ""),
+		)[0][0]
+		dep = flt(paid_res, 2)
+		rem = flt(flt(self.total_amount) - dep, 2)
+		p_status = "Paid" if (flt(self.total_amount) > 0 and rem <= 0.01) else ("Partially Paid" if dep > 0 else "Unpaid")
+		frappe.db.set_value(
+			"Hotel Reservation",
+			self.name,
+			{
+				"deposit_received": dep,
+				"total_invoiced": flt(inv_total, 2),
+				"outstanding_balance": max(0.0, rem),
+				"payment_status": p_status,
+			},
+			update_modified=False,
+		)
+		self.reload()
+
+	@frappe.whitelist()
+	def create_deposit_payment_entry(self, amount, mode_of_payment=None, submit=1):
+		"""Create a native ERPNext Customer Advance Payment Entry (does NOT recognise revenue)."""
+		res = self.receive_payment(amount=amount, mode_of_payment=mode_of_payment, submit=submit)
+		return res["payment_entry"]
 
 	@frappe.whitelist()
 	def create_quotation(self):

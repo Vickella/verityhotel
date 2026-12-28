@@ -23,7 +23,8 @@
   "rate_plan",
   "associated_asset",
   "amenities",
-  "maintenance_block_reason"
+  "maintenance_block_reason",
+  "title"
  ],
  "fields": [
   {
@@ -149,6 +150,14 @@
    "fieldname": "maintenance_block_reason",
    "fieldtype": "Small Text",
    "label": "Out of Service / Maintenance Reason"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -206,5 +215,8 @@
  ],
  "sort_field": "room_number",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,room_number,room_type,property,status"
 }

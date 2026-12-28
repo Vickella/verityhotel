@@ -118,5 +118,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "plan_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "plan_name,property"
 }

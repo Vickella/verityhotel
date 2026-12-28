@@ -19,7 +19,8 @@
   "total_amount",
   "items_section",
   "items",
-  "posted_to_folio"
+  "posted_to_folio",
+  "title"
  ],
  "fields": [
   {
@@ -126,6 +127,14 @@
    "fieldtype": "Check",
    "label": "Posted to Folio",
    "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -170,5 +179,8 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,guest,room,property,status"
 }

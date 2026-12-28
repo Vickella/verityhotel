@@ -1,4 +1,14 @@
 frappe.ui.form.on("Event Booking", {
+  venue(frm) {
+    if (!frm.doc.venue) return;
+    frappe.db.get_value("Event Venue", frm.doc.venue, ["property", "company", "capacity"], (r) => {
+      if (r) {
+        if (r.company && !frm.doc.company) frm.set_value("company", r.company);
+        if (r.property && !frm.doc.property) frm.set_value("property", r.property);
+        if (r.capacity && !frm.doc.expected_attendees) frm.set_value("expected_attendees", r.capacity);
+      }
+    });
+  },
   refresh(frm) {
     if (frm.is_new()) return;
     if (["Inquiry", "Quotation"].includes(frm.doc.status)) {

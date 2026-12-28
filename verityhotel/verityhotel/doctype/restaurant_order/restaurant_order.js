@@ -1,4 +1,14 @@
 frappe.ui.form.on("Restaurant Order", {
+  table(frm) {
+    if (!frm.doc.table) return;
+    frappe.db.get_value("Restaurant Table", frm.doc.table, ["outlet", "property", "company"], (r) => {
+      if (r) {
+        if (r.company && !frm.doc.company) frm.set_value("company", r.company);
+        if (r.property && !frm.doc.property) frm.set_value("property", r.property);
+        if (r.outlet) frm.set_value("outlet", r.outlet);
+      }
+    });
+  },
   refresh(frm) {
     if (frm.is_new()) return;
 

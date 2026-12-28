@@ -234,3 +234,52 @@ class TestPhase4Scenarios(FrappeTestCase):
 			"VerityPOS",
 		)
 		self.assertEqual(frappe.db.count("Translation", {"source_text": "POS Next", "language": "en"}), 1)
+
+	def test_06_receive_payment_advance_and_invoice_allocation(self):
+		room, room_type = frappe.db.get_value(
+			"Hotel Room", {"property": self.ctx.property_name, "operational_status": "Available"}, ["name", "room_type"]
+		)
+		res = frappe.get_doc(
+			{
+				"doctype": "Hotel Reservation",
+				"company": self.ctx.company,
+				"property": self.ctx.property_name,
+				"customer": self.ctx.customer,
+				"arrival_date": today(),
+				"departure_date": add_days(today(), 2),
+				"status": "Confirmed Reservation",
+				"rooms": [
+					{
+						"room_type": room_type,
+						"room": room,
+						"rate_per_night": 80.0,
+						"adults": 1,
+					}
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(flt(res.accommodation_amount), 160.0)
+		self.assertEqual(res.payment_status, "Unpaid")
+
+		# 1. Pre-invoice payment -> Advance Payment Entry
+		p1 = res.receive_payment(amount=60.0)
+		self.assertIsNone(p1["allocated_to_invoice"])
+		self.assertEqual(flt(res.deposit_received), 60.0)
+		self.assertEqual(flt(res.outstanding_balance), 100.0)
+		self.assertEqual(res.payment_status, "Partially Paid")
+
+		# Overpayment beyond remaining balance must be rejected
+		with self.assertRaises(frappe.ValidationError):
+			res.receive_payment(amount=150.0)
+
+		# 2. Check in -> generate unallocated invoice -> settle remaining via receive_payment
+		res.check_in_reservation()
+		folio = frappe.get_doc("Guest Folio", res.guest_folio)
+		si_name = folio.generate_sales_invoice(submit=1, allocate_advances=0)
+		res.reload()
+		p2 = res.receive_payment(amount=100.0)
+		self.assertEqual(p2["allocated_to_invoice"], si_name)
+		self.assertEqual(res.payment_status, "Paid")
+
+		# Cleanup room status
+		frappe.db.set_value("Hotel Room", room, {"operational_status": "Available", "housekeeping_status": "Ready for Occupancy"})

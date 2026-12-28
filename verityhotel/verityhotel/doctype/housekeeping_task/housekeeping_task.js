@@ -6,6 +6,11 @@ frappe.ui.form.on("Housekeeping Task", {
         frm.call("complete_cleaning", { require_inspection: 0 }).then(() => frm.reload_doc());
       }).addClass("btn-primary");
     }
+    if (frm.doc.room) {
+      frm.add_custom_button(__("Open Room"), () => {
+        frappe.set_route("Form", "Hotel Room", frm.doc.room);
+      }, __("View"));
+    }
     frm.add_custom_button(__("Report Maintenance Issue"), () => {
       frappe.prompt(
         [

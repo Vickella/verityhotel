@@ -52,6 +52,19 @@ doc_events = {
 	"Asset Maintenance": {
 		"on_update": "verityhotel.integrations.asset_hooks.on_update_asset_maintenance",
 	},
+	"Hotel Room": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Hotel Reservation": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Guest Folio": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Event Booking": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Restaurant Order": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Restaurant Table": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Table Reservation": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Kitchen Order Ticket": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Housekeeping Task": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Laundry Request": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Lost and Found": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Meal Subscription": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
+	"Night Audit": {"before_save": "verityhotel.utils.title_service.set_human_readable_title"},
 }
 
 scheduler_events = {

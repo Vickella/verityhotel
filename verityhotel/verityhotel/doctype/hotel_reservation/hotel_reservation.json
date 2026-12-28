@@ -39,13 +39,20 @@
   "services_section",
   "services",
   "financials_section",
+  "accommodation_amount",
+  "additional_charges",
   "total_amount",
+  "payment_status",
+  "col_fin_2",
   "deposit_required",
   "deposit_received",
-  "col_fin_2",
+  "total_invoiced",
   "outstanding_balance",
+  "linked_docs_section",
   "special_requests",
-  "cancellation_reason"
+  "col_linked_2",
+  "cancellation_reason",
+  "title"
  ],
  "fields": [
   {
@@ -267,15 +274,42 @@
   {
    "fieldname": "financials_section",
    "fieldtype": "Section Break",
-   "label": "Booking Value & Settlement"
+   "label": "Financial Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "accommodation_amount",
+   "fieldtype": "Currency",
+   "label": "Accommodation Amount",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "additional_charges",
+   "fieldtype": "Currency",
+   "label": "Additional Services",
+   "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "total_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Booking Value",
+   "label": "Total Booking Value",
    "read_only": 1
+  },
+  {
+   "default": "Unpaid",
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payment Status",
+   "options": "Unpaid\nPartially Paid\nPaid",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_fin_2",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -287,20 +321,28 @@
    "default": "0",
    "fieldname": "deposit_received",
    "fieldtype": "Currency",
-   "label": "Deposit Received",
+   "label": "Payments / Deposits Received",
    "read_only": 1
   },
   {
-   "fieldname": "col_fin_2",
-   "fieldtype": "Column Break"
+   "default": "0",
+   "fieldname": "total_invoiced",
+   "fieldtype": "Currency",
+   "label": "Total Invoiced",
+   "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "outstanding_balance",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Outstanding Balance",
+   "label": "Remaining Balance",
    "read_only": 1
+  },
+  {
+   "fieldname": "linked_docs_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Documents & Notes"
   },
   {
    "fieldname": "special_requests",
@@ -308,10 +350,22 @@
    "label": "Special Requests"
   },
   {
+   "fieldname": "col_linked_2",
+   "fieldtype": "Column Break"
+  },
+  {
    "depends_on": "eval:in_list(['Cancelled', 'No-Show'], doc.status)",
    "fieldname": "cancellation_reason",
    "fieldtype": "Small Text",
    "label": "Cancellation / No-Show Reason"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -359,8 +413,10 @@
    "role": "Cashier"
   }
  ],
+ "search_fields": "title,customer,guest,property,arrival_date",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "customer"
+ "title_field": "title"
 }

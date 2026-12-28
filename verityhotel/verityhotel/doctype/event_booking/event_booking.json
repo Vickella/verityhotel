@@ -36,7 +36,8 @@
   "col_eb_fin",
   "deposit_received",
   "outstanding_balance",
-  "requirements_notes"
+  "requirements_notes",
+  "title"
  ],
  "fields": [
   {
@@ -245,6 +246,14 @@
    "fieldname": "requirements_notes",
    "fieldtype": "Small Text",
    "label": "Menu, Equipment & Staffing Notes"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -293,5 +302,7 @@
  "sort_field": "event_date",
  "sort_order": "ASC",
  "states": [],
- "title_field": "event_name"
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,event_name,customer,property,event_date"
 }

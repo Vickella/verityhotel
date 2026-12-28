@@ -22,7 +22,8 @@
   "total_room_revenue",
   "total_restaurant_revenue",
   "total_receipts",
-  "discrepancy_notes"
+  "discrepancy_notes",
+  "title"
  ],
  "fields": [
   {
@@ -143,6 +144,14 @@
    "fieldname": "discrepancy_notes",
    "fieldtype": "Small Text",
    "label": "Operational Discrepancies & Recovery Notes"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -179,5 +188,8 @@
  ],
  "sort_field": "business_date",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,property,audit_date,status"
 }

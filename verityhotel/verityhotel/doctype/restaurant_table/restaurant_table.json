@@ -14,7 +14,8 @@
   "seating_capacity",
   "status",
   "assigned_waiter",
-  "current_order"
+  "current_order",
+  "title"
  ],
  "fields": [
   {
@@ -85,6 +86,14 @@
    "fieldtype": "Link",
    "label": "Current Order",
    "options": "Restaurant Order"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Summary",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
@@ -128,5 +137,8 @@
  ],
  "sort_field": "table_number",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,table_number,outlet,property"
 }

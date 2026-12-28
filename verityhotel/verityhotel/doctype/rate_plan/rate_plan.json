@@ -60,6 +60,7 @@
    "default": "1",
    "fieldname": "is_active",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Is Active"
   },
   {
@@ -78,6 +79,7 @@
    "default": "Per Room Per Night",
    "fieldname": "pricing_basis",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Pricing Basis",
    "options": "Per Room Per Night\nPer Person Per Night\nDay Use"
   },
@@ -112,6 +114,8 @@
  "name": "Rate Plan",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
+ "show_title_field_in_link": 1,
+ "title_field": "rate_plan_name",
  "permissions": [
   {
    "create": 1,
