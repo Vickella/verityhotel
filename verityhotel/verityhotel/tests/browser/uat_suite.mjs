@@ -74,10 +74,9 @@ async function main() {
 
   await check('Admin: Kitchen Display System', async () => {
     await page.goto(`${BASE_URL}/app/kitchen-display`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(2000);
+    await page.waitForSelector('text=Kitchen Display System', { timeout: 20000 });
+    await page.waitForTimeout(1000);
     await page.screenshot({ path: path.join(SHOTS_DIR, '04_kitchen_display.png'), fullPage: true });
-    const text = await page.textContent('body');
-    if (!text.includes('Kitchen Display System')) throw new Error('KDS page not rendered');
   });
 
   await check('Admin: Event Booking & Reports', async () => {
@@ -108,11 +107,14 @@ async function main() {
 
   await ctxAdmin.close();
 
-  // 2. Role-Based Browser Checks (Receptionist, Waiter, Kitchen Staff, Cashier)
+  // 2. Role-Based Browser Checks (Receptionist, Waiter, Kitchen Staff, Housekeeping Staff, Event Coordinator, Accountant)
   for (const [roleLabel, email, targetPath] of [
     ['Receptionist', 'vh_receptionist@test.local', '/app/front-desk'],
     ['Waiter', 'vh_waiter@test.local', '/app/restaurant-order'],
     ['Kitchen Staff', 'vh_kitchen@test.local', '/app/kitchen-display'],
+    ['Housekeeping Staff', 'vh_housekeeping@test.local', '/app/housekeeping-task'],
+    ['Event Coordinator', 'vh_event@test.local', '/app/event-booking'],
+    ['Accountant', 'vh_accountant@test.local', '/app/query-report/Hospitality%20Revenue%20by%20Stream'],
   ]) {
     const ctxRole = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const rpage = await ctxRole.newPage();

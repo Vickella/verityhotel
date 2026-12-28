@@ -1,7 +1,12 @@
 import frappe
+from frappe import _
 from frappe.model.document import Document
+from frappe.utils import cint
 
 from verityhotel.utils.feature_guard import require_feature, validate_company_dimensions
+from verityhotel.verityhotel.doctype.hospitality_audit_log.hospitality_audit_log import (
+	log_hospitality_action,
+)
 
 
 class HousekeepingTask(Document):
@@ -26,8 +31,27 @@ class HousekeepingTask(Document):
 
 	@frappe.whitelist()
 	def complete_cleaning(self, require_inspection=0):
-		self.status = "Inspection Required" if int(require_inspection) else "Completed"
-		if not int(require_inspection):
+		self.status = "Inspection Required" if cint(require_inspection) else "Completed"
+		if not cint(require_inspection):
 			self.inspected_by = frappe.session.user
 		self.save(ignore_permissions=True)
 		return self.status
+
+	@frappe.whitelist()
+	def report_maintenance_issue(self, issue_description, block_room=0):
+		if not issue_description:
+			frappe.throw(_("Please provide a maintenance issue description."))
+		self.add_comment("Comment", f"Maintenance Issue: {issue_description}")
+		if cint(block_room) and self.room:
+			frappe.db.set_value("Hotel Room", self.room, "operational_status", "Maintenance Block")
+		log_hospitality_action(
+			action_type="Maintenance Issue Reported",
+			reference_doctype="Hotel Room",
+			reference_name=self.room or self.name,
+			original_value="Available",
+			new_value="Maintenance Block" if cint(block_room) else "Issue Logged",
+			reason=issue_description,
+			company=self.company,
+			property_name=self.property,
+		)
+		return "Maintenance Block" if cint(block_room) else "Logged"

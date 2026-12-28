@@ -30,5 +30,29 @@ frappe.ui.form.on("Event Booking", {
         frm.call("generate_final_invoice", { submit: 1, allocate_advances: 1 }).then(() => frm.reload_doc());
       }).addClass("btn-primary");
     }
+    if (["Confirmed", "In Progress"].includes(frm.doc.status)) {
+      frm.add_custom_button(__("Complete Event"), () => {
+        frm.call("complete_event").then(() => frm.reload_doc());
+      }, __("Actions"));
+    }
+    if (!["Completed", "Cancelled"].includes(frm.doc.status)) {
+      frm.add_custom_button(__("Cancel Event"), () => {
+        frappe.prompt(
+          [{ fieldname: "reason", fieldtype: "Small Text", label: __("Cancellation Reason") }],
+          (v) => frm.call("cancel_event", v).then(() => frm.reload_doc()),
+          __("Cancel Event")
+        );
+      }, __("Actions"));
+    }
+    if (frm.doc.sales_invoice) {
+      frm.add_custom_button(__("Sales Invoice"), () => {
+        frappe.set_route("Form", "Sales Invoice", frm.doc.sales_invoice);
+      }, __("View"));
+    }
+    if (frm.doc.quotation) {
+      frm.add_custom_button(__("Quotation"), () => {
+        frappe.set_route("Form", "Quotation", frm.doc.quotation);
+      }, __("View"));
+    }
   },
 });

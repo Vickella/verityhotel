@@ -68,6 +68,7 @@ class EventBooking(Document):
 		qt.insert(ignore_permissions=True)
 		self.db_set("quotation", qt.name)
 		self.db_set("status", "Quotation")
+		self.reload()
 		return qt.name
 
 	@frappe.whitelist()
@@ -97,7 +98,26 @@ class EventBooking(Document):
 		pe.insert(ignore_permissions=True)
 		if cint(submit):
 			pe.submit()
+			self.reload()
 		return pe.name
+
+	@frappe.whitelist()
+	def complete_event(self):
+		if self.status not in ("Confirmed", "In Progress"):
+			frappe.throw(_("Only Confirmed or In Progress events can be marked Completed."))
+		self.status = "Completed"
+		self.save(ignore_permissions=True)
+		return self.status
+
+	@frappe.whitelist()
+	def cancel_event(self, reason=None):
+		if self.status == "Completed":
+			frappe.throw(_("Cannot cancel a Completed event."))
+		self.status = "Cancelled"
+		if reason:
+			self.notes = (self.notes + "\n" if self.notes else "") + f"Cancelled: {reason}"
+		self.save(ignore_permissions=True)
+		return self.status
 
 	@frappe.whitelist()
 	def generate_final_invoice(self, submit=1, allocate_advances=1):
@@ -117,6 +137,20 @@ class EventBooking(Document):
 		si.allocate_advances_automatically = cint(allocate_advances)
 
 		prop = frappe.get_cached_doc("Hospitality Property", self.property) if self.property else None
+		wh = None
+		if self.property:
+			wh = (
+				frappe.db.get_value(
+					"Hospitality Outlet", {"property": self.property, "outlet_type": "Catering"}, "warehouse"
+				)
+				or frappe.db.get_value(
+					"Hospitality Outlet", {"property": self.property, "outlet_type": "Restaurant"}, "warehouse"
+				)
+				or frappe.db.get_value("Hospitality Outlet", {"property": self.property}, "warehouse")
+			)
+		if wh:
+			si.update_stock = 1
+			si.set_warehouse = wh
 		for row in self.items:
 			si.append(
 				"items",

@@ -2,6 +2,17 @@
 
 All notable changes to **VerityHotel** are documented in this file.
 
+## [1.3.0] - 2026-12-28
+### Added
+- **Institutional & Canteen Catering (`MealSubscription`)**: Added `invoiced_meals` and `last_invoice` tracking, double-billing prevention, `update_stock=1` Product Bundle ingredient deduction on consolidated invoicing, contextual `meal_subscription.js` form actions (`Record Meal`, `Generate Consolidated Invoice`, `Last Invoice`), and standalone `Canteen & Meal Plans` Workspace visibility when `enable_restaurant=0`.
+- **Conferences, Events & Outside Catering (`EventBooking`)**: Added `complete_event()`, `cancel_event()`, `update_stock=1` with `Catering`/`Restaurant` warehouse preference for food bundles on `generate_final_invoice()`, and contextual `event_booking.js` actions (`Complete Event`, `Cancel Event`, `View Sales Invoice`, `View Quotation`).
+- **Housekeeping & Maintenance (`HousekeepingTask`)**: Added `report_maintenance_issue(issue_description, block_room)` with `Hospitality Audit Log` recording and `Maintenance Block` room availability enforcement, plus `housekeeping_task.js` UI action.
+- **Workspace Operations**: Added `Operations & Stock` Link Card (`Stock Entry`, `Purchase Invoice`, `Asset`, `Asset Maintenance`) to `VerityHotel` Workspace.
+- **Phase IV Automated & Browser Regression**: Added `test_phase4_scenarios.py` (`19` total automated tests) and expanded `uat_suite.mjs` to `15` checks adding `Housekeeping Staff`, `Event Coordinator`, and `Accountant` roles.
+
+### Fixed
+- Fixed `TimestampMismatchError` in `EventBooking.create_quotation()` and double-counted `deposit_received` in `EventBooking.create_deposit_payment_entry()`.
+
 ## [1.2.0] - 2026-12-28
 ### Added
 - Built and verified the VerityPOS (`pos_next` `3.0.0`, commit `74d22c8`) Vue SPA (`/pos`) with `vite` + `workbox-build` PWA generation.

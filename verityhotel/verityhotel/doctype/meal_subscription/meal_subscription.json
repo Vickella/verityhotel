@@ -16,6 +16,8 @@
   "valid_to",
   "meals_entitled",
   "meals_consumed",
+  "invoiced_meals",
+  "last_invoice",
   "status"
  ],
  "fields": [
@@ -91,6 +93,20 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Meals Consumed",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "invoiced_meals",
+   "fieldtype": "Int",
+   "label": "Invoiced Meals",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_invoice",
+   "fieldtype": "Link",
+   "label": "Last Consolidated Invoice",
+   "options": "Sales Invoice",
    "read_only": 1
   },
   {

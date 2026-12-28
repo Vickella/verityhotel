@@ -150,6 +150,30 @@ def ensure_workspace(company=None):
 			)
 		)
 
+	if cint(settings.enable_meal_plans) if settings else 1:
+		if not rest_on:
+			card_defs.append(
+				(
+					"Canteen & Meal Plans",
+					[
+						("Meal Plan", "DocType"),
+						("Meal Subscription", "DocType"),
+					],
+				)
+			)
+
+	card_defs.append(
+		(
+			"Operations & Stock",
+			[
+				("Stock Entry", "DocType"),
+				("Purchase Invoice", "DocType"),
+				("Asset", "DocType"),
+				("Asset Maintenance", "DocType"),
+			],
+		)
+	)
+
 	report_links = [("Hospitality Revenue by Stream", "Report")]
 	if acc_on:
 		report_links.extend(

@@ -1,9 +1,20 @@
 frappe.ui.form.on("Housekeeping Task", {
   refresh(frm) {
-    if (!frm.is_new() && !["Completed", "Cancelled"].includes(frm.doc.status)) {
+    if (frm.is_new()) return;
+    if (!["Completed", "Cancelled"].includes(frm.doc.status)) {
       frm.add_custom_button(__("Complete Cleaning"), () => {
         frm.call("complete_cleaning", { require_inspection: 0 }).then(() => frm.reload_doc());
       }).addClass("btn-primary");
     }
+    frm.add_custom_button(__("Report Maintenance Issue"), () => {
+      frappe.prompt(
+        [
+          { fieldname: "issue_description", fieldtype: "Small Text", label: __("Issue Description"), reqd: 1 },
+          { fieldname: "block_room", fieldtype: "Check", label: __("Block Room for Maintenance"), default: 1 },
+        ],
+        (v) => frm.call("report_maintenance_issue", v).then(() => frm.reload_doc()),
+        __("Report Room Maintenance Issue")
+      );
+    }, __("Actions"));
   },
 });
