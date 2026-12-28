@@ -238,9 +238,9 @@ def ensure_workspace(company=None):
 		ws.name = "VerityHotel"
 		ws.title = "VerityHotel"
 		ws.module = "VerityHotel"
-		ws.icon = "building"
 		ws.public = 1
 
+	ws.icon = "organization"
 	ws.is_hidden = 0
 	ws.content = json.dumps(blocks)
 	for sc in shortcuts:
