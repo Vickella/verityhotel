@@ -10,6 +10,10 @@ frappe.ui.form.on("Restaurant Order", {
         });
       }).addClass("btn-primary");
 
+      frm.add_custom_button(__("Open in VerityPOS"), () => {
+        window.open(`/pos?restaurant_order=${encodeURIComponent(frm.doc.name)}`, "_blank");
+      }, __("Billing"));
+
       frm.add_custom_button(__("Settle via VerityPOS"), () => {
         frappe.call({
           method: "verityhotel.integrations.veritypos.settle_order_via_pos",

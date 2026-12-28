@@ -1,18 +1,19 @@
 # Browser User Acceptance Report
 
-**Tool:** Playwright (`playwright-core` + Google Chrome `chrome.exe`) against multi-worker `gunicorn` serving `verityhotel.local` on `http://127.0.0.1:8005`.
-**Result:** **8 / 8 Browser Checks PASSED**
+**Tool:** Playwright (`playwright-core` + Google Chrome `chrome.exe`) via `verityhotel/verityhotel/tests/browser/uat_suite.mjs` against `bench --site verityhotel.local serve --port 8007 --noreload`.
+**Result:** **12 / 12 Browser Checks PASSED**
 
-| Check | Result | Notes |
-|---|---|---|
-| Login as Administrator | PASS | Logged in via `/login` and redirected to `/app` |
-| VerityHotel Workspace & Link Cards | PASS | Verified `Overview`, `Quick Actions`, and `Operations, Reports & Setup` Link Cards (`Accommodation`, `Restaurant & Food Service`, `Catering & Events`, `Reports & Analytics`, `Setup & Controls`) |
-| Front Desk Room Board & KPIs | PASS | Verified Room Board cards (`101`, `102`, `103`), KPI summary, Today's Arrivals/Departures |
-| Hotel Reservation List & Form | PASS | Verified list view load |
-| Kitchen Display System Page | PASS | Verified `/app/kitchen-display` load and station filter |
-| Restaurant Order List View | PASS | Verified `/app/restaurant-order` list view load |
-| Occupancy and Revenue Analysis Report | PASS | Verified `/app/query-report/Occupancy and Revenue Analysis` load |
-| Mobile Responsiveness (`390x844`) Front Desk | PASS | Zero horizontal overflow (`scrollWidth <= innerWidth + 2`) |
-
-## Limitation
-- Building the standalone Vue SPA for `pos_next` (`/pos`) via `yarn install` stalled on `registry.yarnpkg.com` network retries in WSL, so `/pos` SPA browser checkout could not be executed visually in this run (all `pos_next` Python APIs and `Sales Invoice` POS flows were verified via automated tests).
+| Check | Role / User | Result | Notes |
+|---|---|---|---|
+| Login | `Administrator` | PASS | Logged in via `/login` and redirected to `/app` |
+| VerityHotel Workspace & Link Cards | `Administrator` | PASS | Verified `Overview` and `Accommodation` sections and Link Cards |
+| Front Desk Room Board & KPIs | `Administrator` | PASS | Verified `.vh-front-desk` Room Board cards and KPIs |
+| Hotel Reservation & Guest Folio Lists | `Administrator` | PASS | Verified list view load with human-readable titles |
+| Kitchen Display System | `Administrator` | PASS | Verified `/app/kitchen-display` render |
+| Event Booking & Reports | `Administrator` | PASS | Verified `/app/query-report/Occupancy and Revenue Analysis` |
+| Mobile Responsiveness (`390x844`) | `Administrator` | PASS | Zero horizontal overflow (`scrollWidth <= innerWidth + 2`) |
+| VerityPOS (`/pos`) SPA Load | `Administrator` | PASS | Verified `/pos` HTTP 200 and Vue SPA render |
+| Role Receptionist | `vh_receptionist@test.local` | PASS | Login & access `/app/front-desk` |
+| Role Waiter | `vh_waiter@test.local` | PASS | Login & access `/app/restaurant-order` |
+| Role Kitchen Staff | `vh_kitchen@test.local` | PASS | Login & access `/app/kitchen-display` |
+| Role Cashier: VerityPOS Mixed Checkout | `vh_cashier@test.local` | PASS | Opened shift on `VH POS - VH`, added Stock (`VH-SODA-330`), Product Bundle (`VH-MEAL-CHICK-CHIPS`), and Service (`VH-LAUNDRY`), completed cash checkout (`submit_invoice` HTTP 200 -> `ACC-SINV-2026-00006`) |

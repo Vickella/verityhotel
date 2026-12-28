@@ -2,6 +2,18 @@
 
 All notable changes to **VerityHotel** are documented in this file.
 
+## [1.2.0] - 2026-12-28
+### Added
+- Built and verified the VerityPOS (`pos_next` `3.0.0`, commit `74d22c8`) Vue SPA (`/pos`) with `vite` + `workbox-build` PWA generation.
+- Completed end-to-end browser checkout in `/pos` as `vh_cashier@test.local` (opening POS shift on `VH POS - VH`, adding Stock Item `VH-SODA-330`, Product Bundle `VH-MEAL-CHICK-CHIPS`, and Non-stock Service `VH-LAUNDRY`, completing cash checkout -> `ACC-SINV-2026-00006`, reconciled `4` SLEs and `6` balanced GL entries).
+- Added `"Open in VerityPOS"` (`/pos?restaurant_order=...`) action button on `Restaurant Order` and synchronized KDS `Kitchen Order Ticket` status transitions (`Preparing` -> `In Progress`, `Ready` -> `Ready`, `Served` -> `Served`) back to `Restaurant Order`.
+- Set `title_field` on `Hotel Reservation` (`customer`) and `Event Booking` (`event_name`) for human-readable list/link display.
+- Added reusable Playwright browser UAT suite (`verityhotel/verityhotel/tests/browser/uat_suite.mjs`) covering **12/12 checks** across Administrator, `Receptionist`, `Waiter`, `Kitchen Staff`, and `Cashier` roles, Mobile responsiveness (`390x844`), and `/pos` mixed checkout.
+- Verified clean site installation on `verityhotel-clean.local` (`erpnext`, `pos_next`, `verityhotel`).
+
+### Fixed
+- Fixed `pos_next` regression test fixture (`pos_next/test_packed_items_regression.py`) to align transaction currency with company default currency; all 3 `test_packed_items_regression` tests and all 11 `test_items_pricing` tests pass.
+
 ## [1.1.0] - 2026-12-28
 ### Added
 - Structured Workspace **Link Cards** (`Accommodation`, `Restaurant & Food Service`, `Catering & Events`, `Reports & Analytics`, `Setup & Controls`) with dynamic visibility per `VerityHotel Settings`.

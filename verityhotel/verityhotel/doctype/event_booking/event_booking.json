@@ -292,5 +292,6 @@
  ],
  "sort_field": "event_date",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "event_name"
 }
