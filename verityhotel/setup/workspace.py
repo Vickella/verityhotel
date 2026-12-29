@@ -224,6 +224,9 @@ def ensure_workspace(company=None):
 
 	ws.icon = "organization"
 	ws.is_hidden = 0
+	ws.public = 1
+	ws.parent_page = ""
+	ws.for_user = ""
 	ws.content = json.dumps(blocks)
 	for sc in shortcuts:
 		ws.append("shortcuts", sc)

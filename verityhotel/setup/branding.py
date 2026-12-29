@@ -24,6 +24,12 @@ def ensure_veritypos_branding():
 	if frappe.db.exists("Workspace", "VerityPOS"):
 		ws = frappe.get_doc("Workspace", "VerityPOS")
 		changed = False
+		if ws.is_hidden:
+			ws.is_hidden = 0
+			changed = True
+		if not ws.public:
+			ws.public = 1
+			changed = True
 		if ws.label != "VerityPOS":
 			ws.label = "VerityPOS"
 			changed = True
