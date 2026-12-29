@@ -30,6 +30,12 @@ def ensure_veritypos_branding():
 		if not ws.public:
 			ws.public = 1
 			changed = True
+		if ws.icon != "retail":
+			ws.icon = "retail"
+			changed = True
+		if ws.sequence_id != 5.0:
+			ws.sequence_id = 5.0
+			changed = True
 		if ws.label != "VerityPOS":
 			ws.label = "VerityPOS"
 			changed = True

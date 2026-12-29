@@ -223,6 +223,7 @@ def ensure_workspace(company=None):
 		ws.public = 1
 
 	ws.icon = "organization"
+	ws.sequence_id = 4.0
 	ws.is_hidden = 0
 	ws.public = 1
 	ws.parent_page = ""
