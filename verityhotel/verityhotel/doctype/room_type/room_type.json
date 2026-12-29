@@ -16,7 +16,14 @@
   "housekeeping_duration_mins",
   "details_section",
   "default_bed_configuration",
-  "amenities"
+  "amenities",
+  "pricing_section",
+  "currency",
+  "pricing_basis",
+  "col_break_pricing",
+  "extra_adult_rate",
+  "extra_child_rate",
+  "rate_rules"
  ],
  "fields": [
   {
@@ -92,9 +99,57 @@
    "fieldname": "amenities",
    "fieldtype": "Small Text",
    "label": "Amenities"
+  },
+  {
+   "fieldname": "pricing_section",
+   "fieldtype": "Section Break",
+   "label": "Pricing & Rate Rules"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Per Room Per Night",
+   "fieldname": "pricing_basis",
+   "fieldtype": "Select",
+   "label": "Pricing Basis",
+   "options": "Per Room Per Night\nPer Person Per Night\nDay Use"
+  },
+  {
+   "fieldname": "col_break_pricing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "extra_adult_rate",
+   "fieldtype": "Currency",
+   "label": "Extra Adult Rate",
+   "options": "currency"
+  },
+  {
+   "default": "0",
+   "fieldname": "extra_child_rate",
+   "fieldtype": "Currency",
+   "label": "Extra Child Rate",
+   "options": "currency"
+  },
+  {
+   "description": "Optional weekend, seasonal, corporate, group, promotional, or long-stay rules. Standard nightly rate uses Base Nightly Rate above.",
+   "fieldname": "rate_rules",
+   "fieldtype": "Table",
+   "label": "Optional Rate Rules",
+   "options": "Rate Plan Rule"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "link_doctype": "Hotel Room",
+   "link_fieldname": "room_type"
+  }
+ ],
  "modified": "2026-12-28 19:10:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",

@@ -116,6 +116,7 @@ frappe.ui.form.on("Hotel Reservation", {
   },
 
   rate_plan(frm) {
+    if (["Confirmed Reservation", "Checked In", "Checked Out", "Closed"].includes(frm.doc.status)) return;
     if (frm.doc.rate_plan) {
       frappe.db.get_value("Rate Plan", frm.doc.rate_plan, ["currency", "meal_plan"], (r) => {
         if (r) {
@@ -130,15 +131,21 @@ frappe.ui.form.on("Hotel Reservation", {
   },
 
   arrival_date(frm) {
-    _recalculate_room_rates(frm);
+    if (!["Confirmed Reservation", "Checked In", "Checked Out", "Closed"].includes(frm.doc.status)) {
+      _recalculate_room_rates(frm);
+    }
   },
 
   departure_date(frm) {
-    _recalculate_room_rates(frm);
+    if (!["Confirmed Reservation", "Checked In", "Checked Out", "Closed"].includes(frm.doc.status)) {
+      _recalculate_room_rates(frm);
+    }
   },
 
   customer(frm) {
-    _recalculate_room_rates(frm);
+    if (!["Confirmed Reservation", "Checked In", "Checked Out", "Closed"].includes(frm.doc.status)) {
+      _recalculate_room_rates(frm);
+    }
   },
 
   refresh(frm) {
@@ -204,7 +211,67 @@ frappe.ui.form.on("Hotel Reservation", {
             __("Add Charge to Folio")
           );
         }, __("Actions"));
+
+        frm.add_custom_button(__("Generate Invoice"), () => {
+          frappe.call({
+            method: "generate_sales_invoice",
+            doc: { doctype: "Guest Folio", name: frm.doc.guest_folio },
+            args: { submit: 1, allocate_advances: 1 },
+            callback: (r) => {
+              if (r.message) {
+                frappe.show_alert({ message: __("Invoice {0} generated", [r.message]), indicator: "green" });
+                frappe.set_route("Form", "Sales Invoice", r.message);
+              }
+            },
+          });
+        }, __("Billing"));
       }
+
+      if ((frm.doc.rooms || []).length) {
+        frm.add_custom_button(__("Transfer Room"), () => {
+          const room_opts = (frm.doc.rooms || []).map((r) => ({
+            label: `${r.room || r.room_type} (${r.name})`,
+            value: r.name,
+          }));
+          frappe.prompt(
+            [
+              { fieldname: "reservation_room_name", fieldtype: "Select", label: __("Current Room"), options: room_opts, reqd: 1, default: room_opts[0].value },
+              { fieldname: "new_room", fieldtype: "Link", options: "Hotel Room", label: __("New Room"), reqd: 1, get_query: () => ({ filters: { property: frm.doc.property, operational_status: "Available" } }) },
+              { fieldname: "reason", fieldtype: "Small Text", label: __("Reason") },
+            ],
+            (v) => frm.call("transfer_room", v).then(() => frm.reload_doc()),
+            __("Transfer Room")
+          );
+        }, __("Actions"));
+      }
+    }
+
+    // Quick New Guest on Draft/Provisional
+    if (["Inquiry", "Quotation", "Provisional Reservation", "Confirmed Reservation"].includes(st)) {
+      frm.add_custom_button(__("New Guest"), () => {
+        frappe.prompt(
+          [
+            { fieldname: "full_name", fieldtype: "Data", label: __("Guest Full Name"), reqd: 1 },
+            { fieldname: "phone", fieldtype: "Data", label: __("Phone") },
+            { fieldname: "email", fieldtype: "Data", label: __("Email") },
+            { fieldname: "id_type", fieldtype: "Select", label: __("ID Type"), options: "\nNational ID\nPassport\nDriver License" },
+            { fieldname: "id_number", fieldtype: "Data", label: __("ID / Passport Number") },
+          ],
+          (v) => {
+            frappe.call({
+              method: "verityhotel.verityhotel.doctype.guest_profile.guest_profile.create_quick_guest",
+              args: Object.assign({}, v, { customer: frm.doc.customer || null }),
+              callback: (r) => {
+                if (r.message) {
+                  frm.set_value("guest", r.message.name);
+                  frappe.show_alert({ message: __("Guest {0} created and linked", [r.message.full_name]), indicator: "green" });
+                }
+              },
+            });
+          },
+          __("Quick Create Guest Profile")
+        );
+      }, __("Actions"));
     }
 
     // 4. Receive Payment (shown whenever not Cancelled/No-Show and balance/deposit applicable)

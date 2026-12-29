@@ -239,7 +239,28 @@
    "options": "Account"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "link_doctype": "Hotel Room",
+   "link_fieldname": "property"
+  },
+  {
+   "link_doctype": "Room Type",
+   "link_fieldname": "property"
+  },
+  {
+   "link_doctype": "Hospitality Outlet",
+   "link_fieldname": "property"
+  },
+  {
+   "link_doctype": "Event Venue",
+   "link_fieldname": "property"
+  },
+  {
+   "link_doctype": "POS Profile",
+   "link_fieldname": "vh_property"
+  }
+ ],
  "modified": "2026-12-28 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",

@@ -203,6 +203,35 @@ def get_custom_fields():
 				"insert_after": "vh_allergens",
 			},
 		],
+		"Item Group": [
+			{
+				"fieldname": "verityhotel_menu_group_section",
+				"fieldtype": "Section Break",
+				"label": "VerityHotel Menu Category Settings",
+				"insert_after": "is_group",
+				"collapsible": 1,
+			},
+			{
+				"fieldname": "vh_is_menu_category",
+				"fieldtype": "Check",
+				"label": "Is Hospitality Menu Category",
+				"insert_after": "verityhotel_menu_group_section",
+			},
+			{
+				"fieldname": "vh_default_station",
+				"fieldtype": "Link",
+				"label": "Default Preparation Station",
+				"options": "Preparation Station",
+				"insert_after": "vh_is_menu_category",
+			},
+			{
+				"fieldname": "vh_display_order",
+				"fieldtype": "Int",
+				"label": "Menu Display Order",
+				"default": "10",
+				"insert_after": "vh_default_station",
+			},
+		],
 		"Customer": [
 			{
 				"fieldname": "vh_loyalty_points",

@@ -23,7 +23,7 @@
    "in_list_view": 1,
    "label": "Room Type",
    "options": "Room Type",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "columns": 2,

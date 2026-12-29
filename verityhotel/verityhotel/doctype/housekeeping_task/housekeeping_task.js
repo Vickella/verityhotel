@@ -21,5 +21,13 @@ frappe.ui.form.on("Housekeeping Task", {
         __("Report Room Maintenance Issue")
       );
     }, __("Actions"));
+
+    frm.add_custom_button(__("Lost and Found"), () => {
+      frappe.set_route("List", "Lost and Found", frm.doc.room ? { room: frm.doc.room } : {});
+    }, __("Guest Services"));
+
+    frm.add_custom_button(__("Laundry Requests"), () => {
+      frappe.set_route("List", "Laundry Request", frm.doc.room ? { room: frm.doc.room } : {});
+    }, __("Guest Services"));
   },
 });

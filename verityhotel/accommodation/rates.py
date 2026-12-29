@@ -28,11 +28,11 @@ def calculate_nightly_rates(
 	base_rate = flt(rt.base_rate)
 	plan_doc = frappe.get_cached_doc("Rate Plan", rate_plan) if rate_plan else None
 
-	# Fallback to Item Price if Price List is configured on Rate Plan or Property
+	# Fallback to Item Price if Price List is configured on Rate Plan (or Property when base_rate is unset)
 	price_list = None
 	if plan_doc and plan_doc.price_list:
 		price_list = plan_doc.price_list
-	elif property_name:
+	elif property_name and not base_rate:
 		price_list = frappe.db.get_value("Hospitality Property", property_name, "default_price_list")
 
 	if price_list and rt.default_item:
@@ -56,6 +56,7 @@ def calculate_nightly_rates(
 		is_weekend = stay_date.weekday() in (4, 5)  # Friday & Saturday nights
 		night_rate = base_rate
 
+		matched_rate = None
 		if plan_doc and plan_doc.rules:
 			matched_rate = _match_rate_rule(
 				plan_doc.rules,
@@ -66,18 +67,32 @@ def calculate_nightly_rates(
 				customer=customer,
 				customer_group=customer_group,
 			)
-			if matched_rate is not None:
-				night_rate = matched_rate
+		if matched_rate is None and rt.get("rate_rules"):
+			matched_rate = _match_rate_rule(
+				rt.rate_rules,
+				room_type=room_type,
+				stay_date=stay_date,
+				is_weekend=is_weekend,
+				total_nights=billable_nights,
+				customer=customer,
+				customer_group=customer_group,
+			)
+		if matched_rate is not None:
+			night_rate = matched_rate
 
-			if plan_doc.pricing_basis == "Per Person Per Night":
-				night_rate = night_rate * max(adults, 1)
+		pricing_basis = (plan_doc.pricing_basis if plan_doc else None) or rt.get("pricing_basis") or "Per Room Per Night"
+		if pricing_basis == "Per Person Per Night":
+			night_rate = night_rate * max(adults, 1)
 
-			# Extra occupant charges beyond room type standard capacity (or >2 adults)
-			extra_adults = max(0, adults - cint(rt.max_adults or 2))
-			if extra_adults and flt(plan_doc.extra_adult_rate):
-				night_rate += extra_adults * flt(plan_doc.extra_adult_rate)
-			if children and flt(plan_doc.extra_child_rate):
-				night_rate += children * flt(plan_doc.extra_child_rate)
+		extra_adult_rate = flt(plan_doc.extra_adult_rate) if plan_doc else flt(rt.get("extra_adult_rate"))
+		extra_child_rate = flt(plan_doc.extra_child_rate) if plan_doc else flt(rt.get("extra_child_rate"))
+
+		# Extra occupant charges beyond room type standard capacity
+		extra_adults = max(0, adults - cint(rt.max_adults or 2))
+		if extra_adults and extra_adult_rate:
+			night_rate += extra_adults * extra_adult_rate
+		if children and extra_child_rate:
+			night_rate += children * extra_child_rate
 
 		nightly_breakdown.append(
 			{

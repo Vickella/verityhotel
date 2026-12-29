@@ -15,6 +15,7 @@
   "operational_status",
   "housekeeping_status",
   "floor_building",
+  "override_room_type_defaults",
   "max_adults",
   "max_children",
   "bed_configuration",
@@ -99,22 +100,35 @@
    "label": "Floor / Building"
   },
   {
+   "default": "0",
+   "description": "Enable only if this room differs from its Room Type capacity, bed configuration, billing item, or amenities.",
+   "fieldname": "override_room_type_defaults",
+   "fieldtype": "Check",
+   "label": "Override Room Type Defaults"
+  },
+  {
    "fetch_from": "room_type.max_adults",
+   "fetch_if_empty": 1,
    "fieldname": "max_adults",
    "fieldtype": "Int",
-   "label": "Max Adults"
+   "label": "Max Adults",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
    "fetch_from": "room_type.max_children",
+   "fetch_if_empty": 1,
    "fieldname": "max_children",
    "fieldtype": "Int",
-   "label": "Max Children"
+   "label": "Max Children",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
    "fetch_from": "room_type.default_bed_configuration",
+   "fetch_if_empty": 1,
    "fieldname": "bed_configuration",
    "fieldtype": "Data",
-   "label": "Bed Configuration"
+   "label": "Bed Configuration",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
    "fieldname": "billing_section",
@@ -123,10 +137,12 @@
   },
   {
    "fetch_from": "room_type.default_item",
+   "fetch_if_empty": 1,
    "fieldname": "default_billing_item",
    "fieldtype": "Link",
    "label": "Default Billing Item",
-   "options": "Item"
+   "options": "Item",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
    "fieldname": "rate_plan",
@@ -141,9 +157,12 @@
    "options": "Asset"
   },
   {
+   "fetch_from": "room_type.amenities",
+   "fetch_if_empty": 1,
    "fieldname": "amenities",
    "fieldtype": "Small Text",
-   "label": "Amenities"
+   "label": "Amenities",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
    "depends_on": "eval:in_list(['Out of Service', 'Maintenance Block'], doc.operational_status)",

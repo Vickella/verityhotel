@@ -15,8 +15,11 @@ def ensure_veritypos_branding():
 	if "pos_next" not in frappe.get_installed_apps():
 		return
 
-	if frappe.db.exists("Workspace", "POSNext") and not frappe.db.exists("Workspace", "VerityPOS"):
-		frappe.rename_doc("Workspace", "POSNext", "VerityPOS", force=True)
+	if frappe.db.exists("Workspace", "POSNext"):
+		if not frappe.db.exists("Workspace", "VerityPOS"):
+			frappe.rename_doc("Workspace", "POSNext", "VerityPOS", force=True)
+		else:
+			frappe.delete_doc("Workspace", "POSNext", force=True, ignore_permissions=True)
 
 	if frappe.db.exists("Workspace", "VerityPOS"):
 		ws = frappe.get_doc("Workspace", "VerityPOS")

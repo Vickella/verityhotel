@@ -111,7 +111,24 @@
    "label": "Operating Hours"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "link_doctype": "Restaurant Table",
+   "link_fieldname": "outlet"
+  },
+  {
+   "link_doctype": "Dining Area",
+   "link_fieldname": "outlet"
+  },
+  {
+   "link_doctype": "Preparation Station",
+   "link_fieldname": "outlet"
+  },
+  {
+   "link_doctype": "Restaurant Order",
+   "link_fieldname": "outlet"
+  }
+ ],
  "modified": "2026-12-28 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",

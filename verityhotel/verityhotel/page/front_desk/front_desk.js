@@ -18,6 +18,50 @@ frappe.pages["front-desk"].on_page_load = function (wrapper) {
 	});
 
 	page.set_primary_action(__("New Reservation"), () => frappe.new_doc("Hotel Reservation"));
+	page.add_inner_button(__("Run Night Audit"), () => {
+		if (!selected_property) {
+			frappe.msgprint(__("Please select a Property first."));
+			return;
+		}
+		frappe.prompt(
+			[{ fieldname: "business_date", fieldtype: "Date", label: __("Business Date"), reqd: 1, default: frappe.datetime.get_today() }],
+			(v) => {
+				frappe.db.get_value("Hospitality Property", selected_property, "company", (r) => {
+					const na_name = `NA-${selected_property}-${v.business_date}`;
+					frappe.db.exists("Night Audit", na_name).then((exists) => {
+						if (exists) {
+							frappe.set_route("Form", "Night Audit", na_name);
+						} else {
+							frappe.call({
+								method: "frappe.client.insert",
+								args: {
+									doc: {
+										doctype: "Night Audit",
+										company: r && r.company,
+										property: selected_property,
+										business_date: v.business_date,
+									},
+								},
+								callback(res) {
+									if (res.message) {
+										frappe.call({
+											method: "run_audit",
+											doc: res.message,
+											callback() {
+												frappe.show_alert({ message: __("Night Audit completed for {0}", [v.business_date]), indicator: "green" });
+												frappe.set_route("Form", "Night Audit", res.message.name);
+											},
+										});
+									}
+								},
+							});
+						}
+					});
+				});
+			},
+			__("Run Night Audit")
+		);
+	});
 	page.add_inner_button(__("Refresh"), () => load_dashboard());
 
 	const $container = $('<div class="vh-front-desk p-3"></div>').appendTo(page.body);

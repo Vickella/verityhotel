@@ -1,13 +1,34 @@
 frappe.ui.form.on("Event Booking", {
   venue(frm) {
     if (!frm.doc.venue) return;
-    frappe.db.get_value("Event Venue", frm.doc.venue, ["property", "company", "capacity"], (r) => {
-      if (r) {
+    frappe.db.get_value(
+      "Event Venue",
+      frm.doc.venue,
+      ["property", "company", "branch", "capacity", "venue_hire_item", "daily_rate"],
+      (r) => {
+        if (!r) return;
         if (r.company && !frm.doc.company) frm.set_value("company", r.company);
         if (r.property && !frm.doc.property) frm.set_value("property", r.property);
+        if (r.branch && !frm.doc.branch) frm.set_value("branch", r.branch);
         if (r.capacity && !frm.doc.expected_attendees) frm.set_value("expected_attendees", r.capacity);
+        if (r.property) {
+          frappe.db.get_value("Hospitality Property", r.property, ["currency", "default_cost_center"], (pr) => {
+            if (pr) {
+              if (pr.currency && !frm.doc.currency) frm.set_value("currency", pr.currency);
+              if (pr.default_cost_center && !frm.doc.cost_center) frm.set_value("cost_center", pr.default_cost_center);
+            }
+          });
+        }
+        if (r.venue_hire_item && !(frm.doc.items || []).length) {
+          const row = frm.add_child("items");
+          row.item_code = r.venue_hire_item;
+          row.qty = 1;
+          row.rate = r.daily_rate || 0;
+          row.amount = r.daily_rate || 0;
+          frm.refresh_field("items");
+        }
       }
-    });
+    );
   },
   refresh(frm) {
     if (frm.is_new()) return;
