@@ -2,6 +2,20 @@
 
 All notable changes to **VerityHotel** are documented in this file.
 
+## [1.5.0] - 2026-12-30
+### Added
+- **Functional Consolidation & Room Type Pricing**: Integrated `currency`, `pricing_basis`, `extra_adult_rate`, `extra_child_rate`, and full-width `rate_rules` (`Rate Plan Rule` with optional `room_type`) directly into `Room Type` (`verityhotel.accommodation.rates.calculate_nightly_rates`), eliminating mandatory standalone `Rate Plan` setup for standard properties.
+- **Hotel Room Default Inheritance**: Added `override_room_type_defaults` on `Hotel Room` so capacity, bed configuration, billing item, and amenities inherit automatically from `Room Type` unless explicitly overridden.
+- **Group Booking & Intelligent Room Allocation**: Added editable **Stay Requirements** (`requested_rooms`, `requested_adults`, `requested_children`, `preferred_room_type`) and **Allocate Rooms** dialog on `Hotel Reservation` (`_open_allocate_rooms_dialog`) to generate room rows, distribute occupants, auto-assign available physical rooms, and calculate totals immediately.
+- **Structured Amenities & Field Optimisation**: Added `Hospitality Amenity` and `Room Amenity Item` (`16` seeded standard amenities/equipment), replaced oversized textareas with `Table MultiSelect` (`amenity_items` on `Room Type`/`Hotel Room`, `included_equipment` on `Event Venue`), upgraded bed configuration to `Select`, and added `cancellation_category` (`Select`) on `Hotel Reservation`.
+- **Menu Category → Native `Item Group` Consolidation**: Extended `Item Group` with `vh_is_menu_category`, `vh_default_station`, and `vh_display_order` plus idempotent migration patch `migrate_menu_categories_to_item_group`.
+- **Dedicated VerityHotel Dashboard & Streamlined Workspace**: Created `VerityHotel Dashboard` (`verityhotel.setup.dashboard.ensure_dashboard`) with integer-formatted `Bar` charts and feature-filtered `Number Card`s; streamlined `VerityHotel` Workspace links and added `Run Night Audit` to Front Desk.
+
+### Fixed
+- **Guest Name Two-Way Synchronisation**: Removed `read_only` on `Reservation Room.guest_names` and synchronised direct grid edits <-> `occupants_json` <-> `Reservation Guest`.
+- **Reservation Status Workflow Guard**: Made `Hotel Reservation.status` read-only in the form and enforced `_validate_status_transition()` server-side.
+- **VerityPOS Branding Idempotency**: Cleaned up duplicate `POSNext` workspace records recreated during `bench migrate`.
+
 ## [1.4.0] - 2026-12-29
 ### Added
 - **Intelligent Receive Payment**: Added `HotelReservation.receive_payment()` and `GuestFolio.receive_payment()` (allocates directly to unpaid submitted `Sales Invoice`s or creates linked Customer Advance `Payment Entry` records, enforces overpayment guards, and syncs `payment_status`, `deposit_received`, `total_invoiced`, and `outstanding_balance`).
