@@ -338,6 +338,8 @@ class TestVerityHotelE2E(FrappeTestCase):
 		grp.reload()
 		self.assertTrue(grp.rooms[0].room and grp.rooms[1].room)
 		self.assertNotEqual(grp.rooms[0].room, grp.rooms[1].room)
+		for rm_row in grp.rooms:
+			frappe.db.set_value("Hotel Room", rm_row.room, {"operational_status": "Available", "housekeeping_status": "Clean"})
 		grp.receive_payment(amount=240.0)
 		grp.reload()
 		grp.confirm_reservation()
