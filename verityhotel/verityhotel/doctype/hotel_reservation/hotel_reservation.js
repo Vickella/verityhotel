@@ -542,6 +542,30 @@ frappe.ui.form.on("Reservation Room", {
   manage_occupants(frm, cdt, cdn) {
     _open_occupants_dialog(frm, cdt, cdn);
   },
+  guest_names(frm, cdt, cdn) {
+    const row = locals[cdt][cdn];
+    const existing = _parse_occupants(row);
+    const by_name = {};
+    existing.forEach((o) => {
+      if (o.guest_name) by_name[o.guest_name.trim().toLowerCase()] = o;
+    });
+    const raw = (row.guest_names || "").trim();
+    if (!raw || raw === "Unassigned") {
+      frappe.model.set_value(cdt, cdn, "occupants_json", JSON.stringify([]));
+      return;
+    }
+    const parsed = raw
+      .split(",")
+      .map((s) => s.replace(/\s*\(Primary\)\s*$/i, "").trim())
+      .filter(Boolean)
+      .map((nm, idx) => {
+        const match = by_name[nm.toLowerCase()];
+        return match
+          ? Object.assign({}, match, { guest_name: nm })
+          : { guest_name: nm, guest_type: "Adult", is_primary: idx === 0 && row.idx === 1 ? 1 : 0 };
+      });
+    frappe.model.set_value(cdt, cdn, "occupants_json", JSON.stringify(parsed));
+  },
   room(frm, cdt, cdn) {
     const row = locals[cdt][cdn];
     if (row.room) {

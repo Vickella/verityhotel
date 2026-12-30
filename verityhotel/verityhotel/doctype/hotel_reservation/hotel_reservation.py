@@ -63,7 +63,28 @@ class HotelReservation(Document):
 		primary_profile = self.guest
 		for row in self.rooms:
 			occ_list = []
-			if getattr(row, "occupants_json", None):
+			if row.has_value_changed("guest_names") and not row.has_value_changed("occupants_json"):
+				raw_names = (row.guest_names or "").strip()
+				if raw_names and raw_names != "Unassigned":
+					existing_map = {}
+					if getattr(row, "occupants_json", None):
+						try:
+							for o in json.loads(row.occupants_json) or []:
+								if o.get("guest_name"):
+									existing_map[o["guest_name"].strip().lower()] = o
+						except Exception:
+							pass
+					for nm in [s.replace("(Primary)", "").strip() for s in raw_names.split(",") if s.strip()]:
+						matched = existing_map.get(nm.lower())
+						occ_list.append(
+							matched
+							if matched
+							else {"guest_name": nm, "guest_type": "Adult", "is_primary": 0}
+						)
+					row.occupants_json = json.dumps(occ_list)
+				else:
+					row.occupants_json = "[]"
+			elif getattr(row, "occupants_json", None):
 				try:
 					parsed = json.loads(row.occupants_json)
 					if isinstance(parsed, list):
