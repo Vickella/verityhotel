@@ -265,6 +265,11 @@ class TestVerityHotelE2E(FrappeTestCase):
 		"""Verify unified Room & Guest Allocation: multi-guest sharing, capacity, group booking, partial check-in/out, transfer, and no duplicate charges."""
 		import json
 
+		rt = "Standard Room"
+		guest_id = frappe.db.get_value("Guest Profile", {}, "name")
+		if not guest_id:
+			guest_id = frappe.get_doc({"doctype": "Guest Profile", "full_name": "Lead Coordinator"}).insert(ignore_permissions=True).name
+
 		arr = add_days(today(), 35)
 		dep = add_days(today(), 37)
 
@@ -277,7 +282,7 @@ class TestVerityHotelE2E(FrappeTestCase):
 			"arrival_date": arr,
 			"departure_date": dep,
 			"rooms": [{
-				"room_type": self.ctx.room_type,
+				"room_type": rt,
 				"occupants_json": json.dumps([
 					{"guest_name": "Adult 1", "guest_type": "Adult", "is_primary": 1},
 					{"guest_name": "Adult 2", "guest_type": "Adult"},
@@ -300,15 +305,15 @@ class TestVerityHotelE2E(FrappeTestCase):
 			"departure_date": dep,
 			"rooms": [
 				{
-					"room_type": self.ctx.room_type,
+					"room_type": rt,
 					"rate_per_night": 120.0,
 					"occupants_json": json.dumps([
-						{"guest": self.ctx.guest, "guest_name": "Lead Coordinator", "guest_type": "Adult", "is_primary": 1},
+						{"guest": guest_id, "guest_name": "Lead Coordinator", "guest_type": "Adult", "is_primary": 1},
 						{"guest_name": "Family Member", "guest_type": "Child"},
 					]),
 				},
 				{
-					"room_type": self.ctx.room_type,
+					"room_type": rt,
 					"rate_per_night": 120.0,
 					"adults": 1,
 					"children": 0,
@@ -373,7 +378,7 @@ class TestVerityHotelE2E(FrappeTestCase):
 			"customer": self.ctx.customer,
 			"arrival_date": add_days(today(), 40),
 			"departure_date": add_days(today(), 41),
-			"rooms": [{"room_type": self.ctx.room_type, "rate_per_night": 100.0}],
+			"rooms": [{"room_type": rt, "rate_per_night": 100.0}],
 		}).insert(ignore_permissions=True)
 		canc.cancel_reservation(reason="Group postponed")
 		canc.reload()
