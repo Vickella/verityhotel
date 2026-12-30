@@ -332,12 +332,14 @@ class TestVerityHotelE2E(FrappeTestCase):
 		self.assertIn("Lead Coordinator (Primary)", grp.rooms[0].guest_names)
 		self.assertEqual(grp.rooms[1].guest_names, "Unassigned")
 
-		# 3. Bulk allocate available rooms & confirm
+		# 3. Bulk allocate available rooms, pay required 50% deposit (240.0) & confirm
 		alloc = grp.allocate_available_rooms()
 		self.assertEqual(alloc["allocated"], 2)
 		grp.reload()
 		self.assertTrue(grp.rooms[0].room and grp.rooms[1].room)
 		self.assertNotEqual(grp.rooms[0].room, grp.rooms[1].room)
+		grp.receive_payment(amount=240.0)
+		grp.reload()
 		grp.confirm_reservation()
 
 		# 4. Partial Group Check-In (Room 1 only)
@@ -356,8 +358,8 @@ class TestVerityHotelE2E(FrappeTestCase):
 		self.assertEqual(len(accomm_entries), 2)
 		self.assertAlmostEqual(sum(flt(e.amount) for e in accomm_entries), 480.0, places=2)
 
-		# 5. Receive Payment & Partial Check-Out (Room 1 only -> reservation stays Checked In)
-		grp.receive_payment(amount=480.0)
+		# 5. Receive Remaining Payment (240.0) & Partial Check-Out (Room 1 only -> reservation stays Checked In)
+		grp.receive_payment(amount=240.0)
 		grp.check_out_reservation(generate_invoice=0, room_rows=[grp.rooms[0].name])
 		grp.reload()
 		self.assertEqual(grp.status, "Checked In")
