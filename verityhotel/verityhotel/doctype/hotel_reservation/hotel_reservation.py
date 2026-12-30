@@ -1,9 +1,10 @@
+import json
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, date_diff, flt, getdate, now_datetime, today
 
-from verityhotel.accommodation.availability import validate_reservation_availability
+from verityhotel.accommodation.availability import get_unavailable_rooms, validate_reservation_availability
 from verityhotel.accommodation.rates import calculate_nightly_rates
 from verityhotel.utils.feature_guard import get_settings, require_feature, validate_company_dimensions
 from verityhotel.verityhotel.doctype.hospitality_audit_log.hospitality_audit_log import (
@@ -15,9 +16,90 @@ class HotelReservation(Document):
 	def validate(self):
 		require_feature("enable_accommodation", company=self.company, property_name=self.property)
 		validate_company_dimensions(self, company_field="company", property_field="property", outlet_field=None)
+		self._sync_occupants_and_guests()
 		self._validate_dates_and_calculate()
 		self._validate_room_assignments()
 		validate_reservation_availability(self, lock_for_update=True)
+
+	def _sync_occupants_and_guests(self):
+		"""Synchronise per-room occupants_json <-> guest_names <-> hidden Reservation Guest table."""
+		# 1. Backfill occupants_json on rooms from legacy self.guests when needed
+		has_any_json = any(getattr(r, "occupants_json", None) for r in self.rooms)
+		if not has_any_json and self.guests and self.rooms:
+			by_row = {}
+			for g in self.guests:
+				target_row = None
+				if getattr(g, "reservation_room", None):
+					target_row = next((r for r in self.rooms if r.name == g.reservation_room), None)
+				if not target_row and g.room:
+					target_row = next((r for r in self.rooms if r.room == g.room), None)
+				if not target_row:
+					target_row = self.rooms[0]
+				by_row.setdefault(target_row.name, []).append(
+					{
+						"guest": g.guest,
+						"guest_name": g.guest_name,
+						"guest_type": getattr(g, "guest_type", None) or "Adult",
+						"phone": g.phone,
+						"id_number": g.id_number,
+						"is_primary": cint(g.is_primary),
+					}
+				)
+			for row in self.rooms:
+				if row.name in by_row:
+					row.occupants_json = json.dumps(by_row[row.name])
+
+		# 2. Rebuild guest_names, adults/children counts, and system-managed self.guests
+		rebuilt_guests = []
+		primary_profile = self.guest
+		for row in self.rooms:
+			occ_list = []
+			if getattr(row, "occupants_json", None):
+				try:
+					parsed = json.loads(row.occupants_json)
+					if isinstance(parsed, list):
+						occ_list = parsed
+				except Exception:
+					occ_list = []
+
+			if occ_list:
+				adults = sum(1 for o in occ_list if (o.get("guest_type") or "Adult") == "Adult")
+				children = sum(1 for o in occ_list if o.get("guest_type") == "Child")
+				row.adults = adults if (adults > 0 or children > 0) else cint(row.adults or 1)
+				row.children = children
+				names = []
+				for o in occ_list:
+					nm = (o.get("guest_name") or "").strip()
+					if not nm and o.get("guest"):
+						nm = frappe.db.get_value("Guest Profile", o.get("guest"), "full_name") or o.get("guest")
+						o["guest_name"] = nm
+					if nm:
+						names.append(f"{nm} (Primary)" if cint(o.get("is_primary")) else nm)
+					if cint(o.get("is_primary")) and o.get("guest") and not primary_profile:
+						primary_profile = o.get("guest")
+					rebuilt_guests.append(
+						{
+							"guest": o.get("guest"),
+							"guest_name": nm or "Guest",
+							"guest_type": o.get("guest_type") or "Adult",
+							"room": row.room,
+							"reservation_room": row.name,
+							"is_primary": cint(o.get("is_primary")),
+							"id_number": o.get("id_number"),
+							"phone": o.get("phone"),
+						}
+					)
+				row.guest_names = ", ".join(names) if names else "Unassigned"
+			else:
+				row.guest_names = row.guest_names or "Unassigned"
+
+		if primary_profile and not self.guest:
+			self.guest = primary_profile
+
+		if rebuilt_guests or has_any_json:
+			self.set("guests", [])
+			for g in rebuilt_guests:
+				self.append("guests", g)
 
 	def _validate_dates_and_calculate(self):
 		if getdate(self.departure_date) < getdate(self.arrival_date):
@@ -25,13 +107,17 @@ class HotelReservation(Document):
 
 		nights = date_diff(self.departure_date, self.arrival_date)
 		self.num_nights = max(nights, 1)
-		self.num_rooms = len(self.rooms)
+		active_rooms = [r for r in self.rooms if r.status != "Cancelled"]
+		self.num_rooms = len(active_rooms)
 
 		total = 0.0
 		total_adults = 0
 		total_children = 0
 		for row in self.rooms:
 			row.nights = self.num_nights
+			if row.status == "Cancelled":
+				row.amount = 0.0
+				continue
 			if not flt(row.rate_per_night) and row.room_type:
 				calc = calculate_nightly_rates(
 					room_type=row.room_type,
@@ -49,19 +135,20 @@ class HotelReservation(Document):
 				row.amount = flt(flt(row.rate_per_night) * cint(row.nights), 2)
 
 			total += flt(row.amount)
-			total_adults += cint(row.adults or 1)
+			total_adults += cint(row.adults or 0)
 			total_children += cint(row.children or 0)
 
 		for svc in self.services:
 			svc.amount = flt(flt(svc.qty) * flt(svc.rate), 2)
 			total += svc.amount
 
-		accomm_total = sum(flt(r.amount) for r in self.rooms)
+		accomm_total = sum(flt(r.amount) for r in self.rooms if r.status != "Cancelled")
 		svc_total = sum(flt(s.amount) for s in self.services)
 		self.accommodation_amount = flt(accomm_total, 2)
 		self.additional_charges = flt(svc_total, 2)
-		self.num_adults = total_adults or self.num_adults or 1
+		self.num_adults = total_adults if active_rooms else cint(self.num_adults or 1)
 		self.num_children = total_children
+		self.total_guests = cint(self.num_adults) + cint(self.num_children)
 		self.total_amount = flt(total, 2)
 
 		if self.name and frappe.db.exists("Hotel Reservation", self.name):
@@ -99,6 +186,66 @@ class HotelReservation(Document):
 					frappe.throw(_("Room {0} does not belong to Property {1}.").format(row.room, self.property))
 				if not row.room_type:
 					row.room_type = rm_type
+			if row.room_type and row.status != "Cancelled":
+				max_a, max_c = frappe.db.get_value("Room Type", row.room_type, ["max_adults", "max_children"]) or (0, 0)
+				if cint(max_a) > 0 and cint(row.adults) > cint(max_a):
+					frappe.throw(
+						_("Row #{0}: Adults ({1}) exceeds {2} capacity ({3}).").format(
+							row.idx, row.adults, row.room_type, max_a
+						)
+					)
+				if cint(max_a) > 0 and cint(row.children) > cint(max_c):
+					frappe.throw(
+						_("Row #{0}: Children ({1}) exceeds {2} capacity ({3}).").format(
+							row.idx, row.children, row.room_type, max_c
+						)
+					)
+
+	@frappe.whitelist()
+	def allocate_available_rooms(self, room_row_name=None):
+		"""Auto-allocate available rooms to unassigned allocation rows based on property, room type, and dates."""
+		if not (self.property and self.arrival_date and self.departure_date):
+			frappe.throw(_("Property, Arrival Date, and Departure Date are required to allocate rooms."))
+
+		unavailable = set(
+			get_unavailable_rooms(
+				self.property, self.arrival_date, self.departure_date, exclude_reservation=self.name
+			)
+		)
+		for r in self.rooms:
+			if r.room:
+				unavailable.add(r.room)
+
+		allocated_count = 0
+		for row in self.rooms:
+			if row.status == "Cancelled" or row.room:
+				continue
+			if room_row_name and row.name != room_row_name:
+				continue
+			candidates = frappe.get_all(
+				"Hotel Room",
+				filters={
+					"property": self.property,
+					"room_type": row.room_type,
+					"operational_status": ["not in", ["Out of Service", "Maintenance Block"]],
+				},
+				pluck="name",
+				order_by="name asc",
+			)
+			avail = next((c for c in candidates if c not in unavailable), None)
+			if not avail:
+				frappe.throw(
+					_("No available {0} room found at {1} for {2} to {3}.").format(
+						row.room_type, self.property, self.arrival_date, self.departure_date
+					)
+				)
+			row.room = avail
+			unavailable.add(avail)
+			allocated_count += 1
+
+		if allocated_count:
+			self.save(ignore_permissions=True)
+		return {"allocated": allocated_count}
 
 	@frappe.whitelist()
 	def confirm_reservation(self):
@@ -135,14 +282,25 @@ class HotelReservation(Document):
 		return self.status
 
 	@frappe.whitelist()
-	def check_in_reservation(self):
-		if self.status not in ("Confirmed Reservation", "Provisional Reservation"):
+	def check_in_reservation(self, room_rows=None):
+		if self.status not in ("Confirmed Reservation", "Provisional Reservation", "Checked In"):
 			frappe.throw(_("Reservation must be Confirmed (or Provisional Walk-In) to Check In."))
+
+		if isinstance(room_rows, str):
+			room_rows = json.loads(room_rows)
+		target_set = set(room_rows) if room_rows else None
 
 		settings = get_settings(company=self.company, property_name=self.property)
 		require_hk = cint(settings.require_housekeeping_clearance) if settings else 1
 
-		for row in self.rooms:
+		target_rows = [
+			r for r in self.rooms
+			if r.status == "Reserved" and (target_set is None or r.name in target_set)
+		]
+		if not target_rows:
+			frappe.throw(_("No Reserved rooms selected for Check-In."))
+
+		for row in target_rows:
 			if not row.room:
 				frappe.throw(_("Please assign a specific room for Room Type {0} before Check-In.").format(row.room_type))
 			rm = frappe.db.get_value(
@@ -161,7 +319,7 @@ class HotelReservation(Document):
 		folio = self._ensure_guest_folio()
 
 		# Post accommodation & pre-booked service charges to folio (marked un-invoiced)
-		for row in self.rooms:
+		for row in target_rows:
 			row.status = "Checked In"
 			frappe.db.set_value("Hotel Room", row.room, "operational_status", "Occupied")
 			item_code = frappe.db.get_value("Hotel Room", row.room, "default_billing_item")
@@ -180,61 +338,84 @@ class HotelReservation(Document):
 					room=row.room,
 				)
 
-		for svc in self.services:
-			folio.add_charge(
-				description=svc.item_name or svc.item_code,
-				amount=svc.amount,
-				category="Laundry" if svc.charge_type == "Laundry" else "Other",
-				item_code=svc.item_code,
-				qty=svc.qty,
-				rate=svc.rate,
-			)
+		if self.status != "Checked In":
+			for svc in self.services:
+				already_svc = any(
+					e.description == (svc.item_name or svc.item_code) and flt(e.amount) == flt(svc.amount)
+					for e in folio.entries
+				)
+				if not already_svc:
+					folio.add_charge(
+						description=svc.item_name or svc.item_code,
+						amount=svc.amount,
+						category="Laundry" if svc.charge_type == "Laundry" else "Other",
+						item_code=svc.item_code,
+						qty=svc.qty,
+						rate=svc.rate,
+					)
 
 		self.status = "Checked In"
-		self.actual_arrival = now_datetime()
+		self.actual_arrival = self.actual_arrival or now_datetime()
 		self.save(ignore_permissions=True)
 		return folio.name
 
 	@frappe.whitelist()
-	def check_out_reservation(self, generate_invoice=1, allow_credit_checkout=0):
+	def check_out_reservation(self, generate_invoice=1, allow_credit_checkout=0, room_rows=None):
 		if self.status != "Checked In":
 			frappe.throw(_("Only Checked In reservations can be checked out."))
 
+		if isinstance(room_rows, str):
+			room_rows = json.loads(room_rows)
+		target_set = set(room_rows) if room_rows else None
+
+		target_rows = [
+			r for r in self.rooms
+			if r.status == "Checked In" and (target_set is None or r.name in target_set)
+		]
+		if not target_rows:
+			frappe.throw(_("No Checked In rooms selected for Check-Out."))
+
+		remaining_active = [
+			r for r in self.rooms
+			if r.status in ("Reserved", "Checked In") and r not in target_rows
+		]
+
 		folio = frappe.get_doc("Guest Folio", self.guest_folio) if self.guest_folio else self._ensure_guest_folio()
 
-		if cint(generate_invoice):
+		if cint(generate_invoice) and not remaining_active:
 			uninvoiced = [r for r in folio.entries if r.entry_type == "Charge" and not cint(r.invoiced)]
 			if uninvoiced:
 				folio.generate_sales_invoice(submit=1, allocate_advances=1)
 				folio.reload()
 
-		is_corp = frappe.db.get_value("Customer", self.customer, "vh_is_corporate_hospitality")
-		if flt(folio.balance) > 0.01 and not cint(allow_credit_checkout) and not is_corp:
-			frappe.throw(
-				_("Guest Folio {0} has an outstanding balance of {1}. Settle before check-out or authorise credit.").format(
-					folio.name, folio.balance
+		if not remaining_active:
+			is_corp = frappe.db.get_value("Customer", self.customer, "vh_is_corporate_hospitality")
+			if flt(folio.balance) > 0.01 and not cint(allow_credit_checkout) and not is_corp:
+				frappe.throw(
+					_("Guest Folio {0} has an outstanding balance of {1}. Settle before check-out or authorise credit.").format(
+						folio.name, folio.balance
+					)
 				)
-			)
 
-		for row in self.rooms:
-			if row.status == "Checked In":
-				row.status = "Checked Out"
-				if row.room:
-					frappe.db.set_value(
-						"Hotel Room",
-						row.room,
-						{"operational_status": "Available", "housekeeping_status": "Dirty"},
-					)
-					_create_housekeeping_task(
-						property_name=self.property,
-						company=self.company,
-						room=row.room,
-						task_type="Checkout Cleaning",
-						priority="High",
-					)
+		for row in target_rows:
+			row.status = "Checked Out"
+			if row.room:
+				frappe.db.set_value(
+					"Hotel Room",
+					row.room,
+					{"operational_status": "Available", "housekeeping_status": "Dirty"},
+				)
+				_create_housekeeping_task(
+					property_name=self.property,
+					company=self.company,
+					room=row.room,
+					task_type="Checkout Cleaning",
+					priority="High",
+				)
 
-		self.status = "Checked Out"
-		self.actual_departure = now_datetime()
+		if not remaining_active:
+			self.status = "Checked Out"
+			self.actual_departure = now_datetime()
 		self.save(ignore_permissions=True)
 		return folio.name
 

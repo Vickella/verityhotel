@@ -7,7 +7,9 @@
  "field_order": [
   "guest",
   "guest_name",
+  "guest_type",
   "room",
+  "reservation_room",
   "is_primary",
   "id_number",
   "phone"
@@ -29,11 +31,25 @@
    "reqd": 1
   },
   {
+   "default": "Adult",
+   "fieldname": "guest_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Type",
+   "options": "Adult\nChild"
+  },
+  {
    "fieldname": "room",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Room",
    "options": "Hotel Room"
+  },
+  {
+   "fieldname": "reservation_room",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Reservation Room Row"
   },
   {
    "default": "0",

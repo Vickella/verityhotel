@@ -20,9 +20,12 @@
   "departure_date",
   "num_nights",
   "num_rooms",
-  "stay_details_section",
   "num_adults",
   "num_children",
+  "total_guests",
+  "rooms_section",
+  "rooms",
+  "stay_details_section",
   "meal_plan",
   "rate_plan",
   "currency",
@@ -32,8 +35,6 @@
   "quotation",
   "sales_order",
   "guest_folio",
-  "rooms_section",
-  "rooms",
   "guests_section",
   "guests",
   "services_section",
@@ -162,21 +163,31 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "stay_details_section",
    "fieldtype": "Section Break",
-   "label": "Stay, Rate Plan & Linked Documents"
+   "label": "Stay Configuration & Linked Documents"
   },
   {
    "default": "1",
    "fieldname": "num_adults",
    "fieldtype": "Int",
-   "label": "Adults"
+   "label": "Total Adults",
+   "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "num_children",
    "fieldtype": "Int",
-   "label": "Children"
+   "label": "Total Children",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "total_guests",
+   "fieldtype": "Int",
+   "label": "Total Guests",
+   "read_only": 1
   },
   {
    "default": "Room Only",
@@ -238,24 +249,26 @@
   {
    "fieldname": "rooms_section",
    "fieldtype": "Section Break",
-   "label": "Rooms"
+   "label": "Room & Guest Allocation"
   },
   {
    "fieldname": "rooms",
    "fieldtype": "Table",
-   "label": "Rooms",
+   "label": "Room & Guest Allocation",
    "options": "Reservation Room",
    "reqd": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "guests_section",
    "fieldtype": "Section Break",
-   "label": "Occupants / Guests",
-   "collapsible": 1
+   "hidden": 1,
+   "label": "Occupants / Guests (System Managed)"
   },
   {
    "fieldname": "guests",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Guests",
    "options": "Reservation Guest"
   },

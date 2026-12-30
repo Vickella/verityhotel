@@ -7,12 +7,15 @@
  "field_order": [
   "room_type",
   "room",
+  "guest_names",
   "adults",
   "children",
   "rate_per_night",
   "nights",
   "amount",
-  "status"
+  "status",
+  "manage_occupants",
+  "occupants_json"
  ],
  "fields": [
   {
@@ -29,6 +32,13 @@
    "in_list_view": 1,
    "label": "Assigned Room",
    "options": "Hotel Room"
+  },
+  {
+   "fieldname": "guest_names",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Guest Names",
+   "read_only": 1
   },
   {
    "default": "1",
@@ -74,6 +84,18 @@
    "in_list_view": 1,
    "label": "Status",
    "options": "Reserved\nChecked In\nChecked Out\nCancelled"
+  },
+  {
+   "fieldname": "manage_occupants",
+   "fieldtype": "Button",
+   "in_list_view": 1,
+   "label": "Occupants"
+  },
+  {
+   "fieldname": "occupants_json",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Occupants JSON"
   }
  ],
  "istable": 1,

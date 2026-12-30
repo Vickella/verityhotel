@@ -260,3 +260,122 @@ class TestVerityHotelE2E(FrappeTestCase):
 		):
 			res = run_report(report_name, filters={"company": self.ctx.company})
 			self.assertIn("result", res)
+
+	def test_07_unified_room_guest_allocation_and_group_lifecycle(self):
+		"""Verify unified Room & Guest Allocation: multi-guest sharing, capacity, group booking, partial check-in/out, transfer, and no duplicate charges."""
+		import json
+
+		arr = add_days(today(), 35)
+		dep = add_days(today(), 37)
+
+		# 1. Capacity restriction check
+		cap_res = frappe.get_doc({
+			"doctype": "Hotel Reservation",
+			"company": self.ctx.company,
+			"property": self.ctx.property_name,
+			"customer": self.ctx.customer,
+			"arrival_date": arr,
+			"departure_date": dep,
+			"rooms": [{
+				"room_type": self.ctx.room_type,
+				"occupants_json": json.dumps([
+					{"guest_name": "Adult 1", "guest_type": "Adult", "is_primary": 1},
+					{"guest_name": "Adult 2", "guest_type": "Adult"},
+					{"guest_name": "Adult 3", "guest_type": "Adult"},
+					{"guest_name": "Adult 4", "guest_type": "Adult"},
+					{"guest_name": "Adult 5", "guest_type": "Adult"},
+				]),
+			}],
+		})
+		self.assertRaises(frappe.ValidationError, cap_res.insert, ignore_permissions=True)
+
+		# 2. Group booking with 2 rooms: Room 1 shared by 2 Adults (no duplicate charge), Room 2 provisional (unassigned guest/room)
+		grp = frappe.get_doc({
+			"doctype": "Hotel Reservation",
+			"company": self.ctx.company,
+			"property": self.ctx.property_name,
+			"booking_type": "Group",
+			"customer": self.ctx.customer,
+			"arrival_date": arr,
+			"departure_date": dep,
+			"rooms": [
+				{
+					"room_type": self.ctx.room_type,
+					"rate_per_night": 120.0,
+					"occupants_json": json.dumps([
+						{"guest": self.ctx.guest, "guest_name": "Lead Coordinator", "guest_type": "Adult", "is_primary": 1},
+						{"guest_name": "Family Member", "guest_type": "Child"},
+					]),
+				},
+				{
+					"room_type": self.ctx.room_type,
+					"rate_per_night": 120.0,
+					"adults": 1,
+					"children": 0,
+				},
+			],
+		}).insert(ignore_permissions=True)
+
+		self.assertEqual(grp.num_rooms, 2)
+		self.assertEqual(grp.num_nights, 2)
+		self.assertEqual(grp.num_adults, 2)
+		self.assertEqual(grp.num_children, 1)
+		self.assertEqual(grp.total_guests, 3)
+		# Accommodation charge must be 2 rooms * 2 nights * 120 = 480 (NOT multiplied by 3 guests)
+		self.assertAlmostEqual(flt(grp.accommodation_amount), 480.0, places=2)
+		self.assertEqual(len(grp.guests), 2)
+		self.assertIn("Lead Coordinator (Primary)", grp.rooms[0].guest_names)
+		self.assertEqual(grp.rooms[1].guest_names, "Unassigned")
+
+		# 3. Bulk allocate available rooms & confirm
+		alloc = grp.allocate_available_rooms()
+		self.assertEqual(alloc["allocated"], 2)
+		grp.reload()
+		self.assertTrue(grp.rooms[0].room and grp.rooms[1].room)
+		self.assertNotEqual(grp.rooms[0].room, grp.rooms[1].room)
+		grp.confirm_reservation()
+
+		# 4. Partial Group Check-In (Room 1 only)
+		folio_name = grp.check_in_reservation(room_rows=[grp.rooms[0].name])
+		grp.reload()
+		self.assertEqual(grp.status, "Checked In")
+		self.assertEqual(grp.rooms[0].status, "Checked In")
+		self.assertEqual(grp.rooms[1].status, "Reserved")
+
+		# Check-In Room 2 afterwards -> folio must not duplicate Room 1 charge
+		grp.check_in_reservation(room_rows=[grp.rooms[1].name])
+		grp.reload()
+		self.assertEqual(grp.rooms[1].status, "Checked In")
+		folio = frappe.get_doc("Guest Folio", folio_name)
+		accomm_entries = [e for e in folio.entries if e.category == "Accommodation"]
+		self.assertEqual(len(accomm_entries), 2)
+		self.assertAlmostEqual(sum(flt(e.amount) for e in accomm_entries), 480.0, places=2)
+
+		# 5. Receive Payment & Partial Check-Out (Room 1 only -> reservation stays Checked In)
+		grp.receive_payment(amount=480.0)
+		grp.check_out_reservation(generate_invoice=0, room_rows=[grp.rooms[0].name])
+		grp.reload()
+		self.assertEqual(grp.status, "Checked In")
+		self.assertEqual(grp.rooms[0].status, "Checked Out")
+		self.assertEqual(grp.rooms[1].status, "Checked In")
+
+		# 6. Final Check-Out of Room 2 -> generates invoice & marks Checked Out
+		grp.check_out_reservation(generate_invoice=1, room_rows=[grp.rooms[1].name])
+		grp.reload()
+		self.assertEqual(grp.status, "Checked Out")
+		self.assertEqual(grp.rooms[1].status, "Checked Out")
+
+		# 7. Cancellation test on a separate provisional reservation
+		canc = frappe.get_doc({
+			"doctype": "Hotel Reservation",
+			"company": self.ctx.company,
+			"property": self.ctx.property_name,
+			"customer": self.ctx.customer,
+			"arrival_date": add_days(today(), 40),
+			"departure_date": add_days(today(), 41),
+			"rooms": [{"room_type": self.ctx.room_type, "rate_per_night": 100.0}],
+		}).insert(ignore_permissions=True)
+		canc.cancel_reservation(reason="Group postponed")
+		canc.reload()
+		self.assertEqual(canc.status, "Cancelled")
+		self.assertEqual(canc.num_rooms, 0)

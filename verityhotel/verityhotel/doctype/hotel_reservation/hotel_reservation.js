@@ -1,6 +1,10 @@
 function _recalculate_reservation_totals(frm) {
   let accomm = 0;
   let svcs = 0;
+  let adults = 0;
+  let children = 0;
+  let active_rooms = 0;
+
   const nights = Math.max(
     1,
     frm.doc.arrival_date && frm.doc.departure_date
@@ -8,19 +12,30 @@ function _recalculate_reservation_totals(frm) {
       : 1
   );
   frm.set_value("num_nights", nights);
-  frm.set_value("num_rooms", (frm.doc.rooms || []).length);
 
   (frm.doc.rooms || []).forEach((row) => {
     row.nights = nights;
+    if (row.status === "Cancelled") {
+      row.amount = 0;
+      return;
+    }
+    active_rooms += 1;
+    adults += cint(row.adults || 0);
+    children += cint(row.children || 0);
     row.amount = flt(flt(row.rate_per_night) * nights, 2);
     accomm += row.amount;
   });
+
   (frm.doc.services || []).forEach((row) => {
     row.amount = flt(flt(row.qty) * flt(row.rate), 2);
     svcs += row.amount;
   });
 
   const total = flt(accomm + svcs, 2);
+  frm.set_value("num_rooms", active_rooms);
+  frm.set_value("num_adults", active_rooms ? adults : cint(frm.doc.num_adults || 1));
+  frm.set_value("num_children", children);
+  frm.set_value("total_guests", cint(frm.doc.num_adults || 0) + children);
   frm.set_value("accommodation_amount", flt(accomm, 2));
   frm.set_value("additional_charges", flt(svcs, 2));
   frm.set_value("total_amount", total);
@@ -37,7 +52,7 @@ function _recalculate_room_rates(frm) {
     return;
   }
   const promises = rows.map((row) => {
-    if (!row.room_type) return Promise.resolve();
+    if (!row.room_type || row.status === "Cancelled") return Promise.resolve();
     return frappe
       .call({
         method: "verityhotel.accommodation.rates.calculate_nightly_rates",
@@ -61,6 +76,85 @@ function _recalculate_room_rates(frm) {
       });
   });
   Promise.all(promises).then(() => _recalculate_reservation_totals(frm));
+}
+
+function _parse_occupants(row) {
+  if (!row.occupants_json) return [];
+  try {
+    const parsed = JSON.parse(row.occupants_json);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function _open_occupants_dialog(frm, cdt, cdn) {
+  const row = locals[cdt][cdn];
+  const existing = _parse_occupants(row);
+  const d = new frappe.ui.Dialog({
+    title: __("Room Occupants — {0}", [row.room || row.room_type || `Row #${row.idx}`]),
+    size: "large",
+    fields: [
+      {
+        fieldname: "occupants",
+        fieldtype: "Table",
+        label: __("Occupants"),
+        cannot_add_rows: false,
+        in_place_edit: true,
+        data: existing,
+        fields: [
+          {
+            fieldname: "guest",
+            fieldtype: "Link",
+            options: "Guest Profile",
+            label: __("Guest Profile"),
+            in_list_view: 1,
+            onchange: function () {
+              const g_id = this.get_value();
+              const grid_row = this.grid_row;
+              if (!g_id || !grid_row) return;
+              frappe.db.get_value("Guest Profile", g_id, ["full_name", "phone", "id_number"], (r) => {
+                if (r) {
+                  grid_row.on_grid_fields_dict.guest_name.set_value(r.full_name || "");
+                  grid_row.on_grid_fields_dict.phone.set_value(r.phone || "");
+                  grid_row.on_grid_fields_dict.id_number.set_value(r.id_number || "");
+                }
+              });
+            },
+          },
+          { fieldname: "guest_name", fieldtype: "Data", label: __("Guest Name"), in_list_view: 1, reqd: 1 },
+          { fieldname: "guest_type", fieldtype: "Select", label: __("Type"), options: "Adult\nChild", default: "Adult", in_list_view: 1 },
+          { fieldname: "phone", fieldtype: "Data", label: __("Phone"), in_list_view: 1 },
+          { fieldname: "id_number", fieldtype: "Data", label: __("ID / Passport"), in_list_view: 1 },
+          { fieldname: "is_primary", fieldtype: "Check", label: __("Primary"), in_list_view: 1 },
+        ],
+      },
+    ],
+    primary_action_label: __("Save Occupants"),
+    primary_action(values) {
+      const occs = (values.occupants || []).filter((o) => o.guest_name || o.guest);
+      const adults = occs.filter((o) => (o.guest_type || "Adult") === "Adult").length;
+      const children = occs.filter((o) => o.guest_type === "Child").length;
+      const names = occs
+        .map((o) => (o.is_primary ? `${o.guest_name} (Primary)` : o.guest_name))
+        .filter(Boolean)
+        .join(", ");
+
+      frappe.model.set_value(cdt, cdn, "occupants_json", JSON.stringify(occs));
+      frappe.model.set_value(cdt, cdn, "guest_names", names || "Unassigned");
+      if (occs.length) {
+        frappe.model.set_value(cdt, cdn, "adults", adults);
+        frappe.model.set_value(cdt, cdn, "children", children);
+      }
+      const primary = occs.find((o) => o.is_primary && o.guest);
+      if (primary && !frm.doc.guest) {
+        frm.set_value("guest", primary.guest);
+      }
+      d.hide();
+      _recalculate_room_rates(frm);
+    },
+  });
+  d.show();
 }
 
 function _open_receive_payment_dialog(frm) {
@@ -88,13 +182,44 @@ function _open_receive_payment_dialog(frm) {
   );
 }
 
+function _prompt_group_room_selection(frm, target_status, title, btn_label, callback) {
+  const eligible = (frm.doc.rooms || []).filter((r) => r.status === target_status);
+  if (eligible.length <= 1) {
+    callback(eligible.map((r) => r.name));
+    return;
+  }
+  const fields = eligible.map((r) => ({
+    fieldname: `rm_${r.name}`,
+    fieldtype: "Check",
+    label: `${r.room || r.room_type} — ${r.guest_names || "Unassigned"}`,
+    default: 1,
+  }));
+  frappe.prompt(
+    fields,
+    (vals) => {
+      const selected = eligible.filter((r) => vals[`rm_${r.name}`]).map((r) => r.name);
+      if (!selected.length) {
+        frappe.msgprint(__("Please select at least one room."));
+        return;
+      }
+      callback(selected);
+    },
+    title,
+    btn_label
+  );
+}
+
 frappe.ui.form.on("Hotel Reservation", {
   setup(frm) {
     frm.set_query("room", "rooms", (doc, cdt, cdn) => {
       const row = locals[cdt][cdn];
+      const used = (doc.rooms || [])
+        .filter((r) => r.name !== row.name && r.room)
+        .map((r) => r.room);
       const filters = { operational_status: ["!=", "Out of Service"] };
       if (doc.property) filters.property = doc.property;
       if (row.room_type) filters.room_type = row.room_type;
+      if (used.length) filters.name = ["not in", used];
       return { filters };
     });
     frm.set_query("rate_plan", (doc) => {
@@ -151,8 +276,12 @@ frappe.ui.form.on("Hotel Reservation", {
   refresh(frm) {
     if (frm.is_new()) return;
     const st = frm.doc.status;
+    const rooms = frm.doc.rooms || [];
+    const unassigned = rooms.filter((r) => !r.room && r.status !== "Cancelled");
+    const reserved_rooms = rooms.filter((r) => r.status === "Reserved");
+    const checked_in_rooms = rooms.filter((r) => r.status === "Checked In");
 
-    // 1. Inquiry / Quotation / Provisional / Waitlisted
+    // 1. Pre-check-in contextual actions
     if (["Inquiry", "Quotation", "Provisional Reservation", "Waitlisted"].includes(st)) {
       frm.add_custom_button(__("Confirm Reservation"), () => {
         frm.call("confirm_reservation").then(() => frm.reload_doc());
@@ -167,21 +296,54 @@ frappe.ui.form.on("Hotel Reservation", {
       }
     }
 
-    // 2. Confirmed / Provisional -> Check In
-    if (["Confirmed Reservation", "Provisional Reservation"].includes(st)) {
-      frm.add_custom_button(__("Check In"), () => {
-        frm.call("check_in_reservation").then(() => frm.reload_doc());
-      }).addClass("btn-primary");
+    // Add Room & Add Occupants (pre-checkout)
+    if (!["Checked Out", "Closed", "Cancelled", "No-Show"].includes(st)) {
+      frm.add_custom_button(__("Add Room"), () => {
+        frm.add_child("rooms", { adults: 1, children: 0, status: "Reserved" });
+        frm.refresh_field("rooms");
+      }, __("Room & Guests"));
 
+      if (rooms.length) {
+        frm.add_custom_button(__("Add Occupants"), () => {
+          const target = rooms[0];
+          _open_occupants_dialog(frm, target.doctype, target.name);
+        }, __("Room & Guests"));
+      }
+
+      if (unassigned.length) {
+        const alloc_label = unassigned.length > 1 ? __("Bulk Allocate Rooms") : __("Allocate Available Room");
+        frm.add_custom_button(alloc_label, () => {
+          frm.call("allocate_available_rooms").then((r) => {
+            if (r.message) {
+              frappe.show_alert({ message: __("Allocated {0} room(s)", [r.message.allocated]), indicator: "green" });
+            }
+            frm.reload_doc();
+          });
+        }, __("Room & Guests"));
+      }
+    }
+
+    // 2. Check In (supports full or partial group check-in)
+    if (["Confirmed Reservation", "Provisional Reservation", "Checked In"].includes(st) && reserved_rooms.length) {
+      frm.add_custom_button(__("Check In"), () => {
+        _prompt_group_room_selection(frm, "Reserved", __("Select Rooms to Check In"), __("Check In"), (selected) => {
+          frm.call("check_in_reservation", { room_rows: selected }).then(() => frm.reload_doc());
+        });
+      }).addClass("btn-primary");
+    }
+
+    if (["Confirmed Reservation", "Provisional Reservation"].includes(st)) {
       frm.add_custom_button(__("Mark No-Show"), () => {
         frm.call("mark_no_show").then(() => frm.reload_doc());
       }, __("Actions"));
     }
 
-    // 3. Checked In -> Check Out, Add Charge, Extend Stay, Transfer Room
-    if (st === "Checked In") {
+    // 3. Checked In -> Check Out, Add Charge, Extend Stay, Transfer Room, Generate Invoice
+    if (st === "Checked In" && checked_in_rooms.length) {
       frm.add_custom_button(__("Check Out"), () => {
-        frm.call("check_out_reservation", { generate_invoice: 1 }).then(() => frm.reload_doc());
+        _prompt_group_room_selection(frm, "Checked In", __("Select Rooms to Check Out"), __("Check Out"), (selected) => {
+          frm.call("check_out_reservation", { generate_invoice: 1, room_rows: selected }).then(() => frm.reload_doc());
+        });
       }).addClass("btn-primary");
 
       frm.add_custom_button(__("Extend Stay"), () => {
@@ -227,10 +389,10 @@ frappe.ui.form.on("Hotel Reservation", {
         }, __("Billing"));
       }
 
-      if ((frm.doc.rooms || []).length) {
+      if (rooms.length) {
         frm.add_custom_button(__("Transfer Room"), () => {
-          const room_opts = (frm.doc.rooms || []).map((r) => ({
-            label: `${r.room || r.room_type} (${r.name})`,
+          const room_opts = rooms.map((r) => ({
+            label: `${r.room || r.room_type} (${r.guest_names || r.name})`,
             value: r.name,
           }));
           frappe.prompt(
@@ -271,10 +433,10 @@ frappe.ui.form.on("Hotel Reservation", {
           },
           __("Quick Create Guest Profile")
         );
-      }, __("Actions"));
+      }, __("Room & Guests"));
     }
 
-    // 4. Receive Payment (shown whenever not Cancelled/No-Show and balance/deposit applicable)
+    // 4. Receive Payment
     if (!["Cancelled", "No-Show"].includes(st) && flt(frm.doc.outstanding_balance) > 0) {
       frm.add_custom_button(__("Receive Payment"), () => _open_receive_payment_dialog(frm), __("Billing"));
     }
@@ -305,6 +467,9 @@ frappe.ui.form.on("Hotel Reservation", {
 });
 
 frappe.ui.form.on("Reservation Room", {
+  manage_occupants(frm, cdt, cdn) {
+    _open_occupants_dialog(frm, cdt, cdn);
+  },
   room(frm, cdt, cdn) {
     const row = locals[cdt][cdn];
     if (row.room) {
