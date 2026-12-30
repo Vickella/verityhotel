@@ -15,6 +15,7 @@
   "venue_hire_item",
   "hourly_rate",
   "daily_rate",
+  "included_equipment",
   "equipment_included"
  ],
  "fields": [
@@ -85,9 +86,16 @@
    "label": "Daily Rate"
   },
   {
+   "fieldname": "included_equipment",
+   "fieldtype": "Table MultiSelect",
+   "label": "Included Equipment",
+   "options": "Room Amenity Item"
+  },
+  {
+   "depends_on": "eval:doc.equipment_included",
    "fieldname": "equipment_included",
    "fieldtype": "Small Text",
-   "label": "Included Equipment"
+   "label": "Additional / Legacy Equipment Notes"
   }
  ],
  "links": [],

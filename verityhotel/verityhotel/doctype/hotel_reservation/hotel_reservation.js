@@ -209,6 +209,74 @@ function _prompt_group_room_selection(frm, target_status, title, btn_label, call
   );
 }
 
+function _open_allocate_rooms_dialog(frm) {
+  if (!frm.doc.property || !frm.doc.arrival_date || !frm.doc.departure_date) {
+    frappe.msgprint(__("Please select Property, Arrival Date, and Departure Date first."));
+    return;
+  }
+  const existing = frm.doc.rooms || [];
+  const default_rt = frm.doc.preferred_room_type || (existing[0] && existing[0].room_type) || "";
+  const is_blank_single = existing.length <= 1 && (!existing[0] || (!existing[0].room_type && !existing[0].room));
+
+  frappe.prompt(
+    [
+      { fieldname: "room_type", fieldtype: "Link", options: "Room Type", label: __("Room Type"), reqd: 1, default: default_rt, get_query: () => ({ filters: { company: frm.doc.company } }) },
+      { fieldname: "rooms_count", fieldtype: "Int", label: __("Number of Rooms"), reqd: 1, default: frm.doc.requested_rooms || 1 },
+      { fieldname: "adults", fieldtype: "Int", label: __("Total Adults to Accommodate"), reqd: 1, default: frm.doc.requested_adults || 1 },
+      { fieldname: "children", fieldtype: "Int", label: __("Total Children to Accommodate"), default: frm.doc.requested_children || 0 },
+      { fieldname: "assign_physical_rooms", fieldtype: "Check", label: __("Auto-assign Available Physical Rooms"), default: 1 },
+      { fieldname: "replace_existing", fieldtype: "Check", label: __("Replace Existing Allocation Rows"), default: is_blank_single ? 1 : 0 },
+    ],
+    (v) => {
+      const count = Math.max(1, cint(v.rooms_count));
+      frappe.call({
+        method: "verityhotel.accommodation.availability.get_available_rooms",
+        args: {
+          property_name: frm.doc.property,
+          arrival_date: frm.doc.arrival_date,
+          departure_date: frm.doc.departure_date,
+          room_type: v.room_type,
+          exclude_reservation: frm.is_new() ? null : frm.doc.name,
+        },
+        callback(r) {
+          const data = r.message || {};
+          const pool = (data.available_rooms || []).map((rm) => rm.name);
+          const used = new Set(v.replace_existing ? [] : (frm.doc.rooms || []).map((x) => x.room).filter(Boolean));
+          const free_pool = pool.filter((name) => !used.has(name));
+
+          if (v.assign_physical_rooms && free_pool.length < count) {
+            frappe.msgprint(__("Only {0} physical room(s) of type {1} are available; remaining rows will be left unallocated.", [free_pool.length, v.room_type]));
+          }
+
+          if (v.replace_existing) {
+            frm.clear_table("rooms");
+          }
+
+          const base_adults = Math.floor(cint(v.adults) / count);
+          let rem_adults = cint(v.adults) % count;
+          const base_children = Math.floor(cint(v.children) / count);
+          let rem_children = cint(v.children) % count;
+
+          for (let i = 0; i < count; i++) {
+            const row = frm.add_child("rooms");
+            row.room_type = v.room_type;
+            row.adults = Math.max(1, base_adults + (rem_adults-- > 0 ? 1 : 0));
+            row.children = Math.max(0, base_children + (rem_children-- > 0 ? 1 : 0));
+            if (v.assign_physical_rooms && free_pool.length) {
+              row.room = free_pool.shift();
+            }
+          }
+          frm.refresh_field("rooms");
+          _recalculate_room_rates(frm);
+          frappe.show_alert({ message: __("Generated {0} room allocation row(s).", [count]), indicator: "green" });
+        },
+      });
+    },
+    __("Allocate Rooms"),
+    __("Generate & Allocate")
+  );
+}
+
 frappe.ui.form.on("Hotel Reservation", {
   setup(frm) {
     frm.set_query("room", "rooms", (doc, cdt, cdn) => {
@@ -274,6 +342,10 @@ frappe.ui.form.on("Hotel Reservation", {
   },
 
   refresh(frm) {
+    if (frm.is_new() || ["Inquiry", "Quotation", "Provisional Reservation", "Confirmed Reservation", "Waitlisted"].includes(frm.doc.status)) {
+      frm.add_custom_button(__("Allocate Rooms"), () => _open_allocate_rooms_dialog(frm), __("Room & Guests"));
+    }
+
     if (frm.is_new()) return;
     const st = frm.doc.status;
     const rooms = frm.doc.rooms || [];

@@ -23,6 +23,7 @@
   "default_billing_item",
   "rate_plan",
   "associated_asset",
+  "amenity_items",
   "amenities",
   "maintenance_block_reason",
   "title"
@@ -126,8 +127,9 @@
    "fetch_from": "room_type.default_bed_configuration",
    "fetch_if_empty": 1,
    "fieldname": "bed_configuration",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Bed Configuration",
+   "options": "\n1 King Bed\n1 Queen Bed\n2 Single / Twin Beds\n1 Double Bed\n1 Double + 1 Single\n2 Double Beds\nBunk Beds\nSofa Bed\nCustom",
    "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {
@@ -157,11 +159,19 @@
    "options": "Asset"
   },
   {
+   "fieldname": "amenity_items",
+   "fieldtype": "Table MultiSelect",
+   "label": "Amenities",
+   "options": "Room Amenity Item",
+   "read_only_depends_on": "eval:!doc.override_room_type_defaults"
+  },
+  {
+   "depends_on": "eval:doc.amenities",
    "fetch_from": "room_type.amenities",
    "fetch_if_empty": 1,
    "fieldname": "amenities",
    "fieldtype": "Small Text",
-   "label": "Amenities",
+   "label": "Additional / Legacy Amenity Notes",
    "read_only_depends_on": "eval:!doc.override_room_type_defaults"
   },
   {

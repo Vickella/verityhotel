@@ -6,23 +6,26 @@
  "engine": "InnoDB",
  "field_order": [
   "room_type_name",
-  "company",
   "property",
+  "col_rt_gen",
+  "company",
   "default_item",
-  "column_break_rt",
-  "base_rate",
+  "details_section",
   "max_adults",
   "max_children",
   "housekeeping_duration_mins",
-  "details_section",
+  "col_rt_cap",
   "default_bed_configuration",
+  "amenity_items",
   "amenities",
   "pricing_section",
+  "base_rate",
   "currency",
-  "pricing_basis",
   "col_break_pricing",
+  "pricing_basis",
   "extra_adult_rate",
   "extra_child_rate",
+  "rate_rules_section",
   "rate_rules"
  ],
  "fields": [
@@ -35,19 +38,25 @@
    "unique": 1
   },
   {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Hospitality Property"
+  },
+  {
+   "fieldname": "col_rt_gen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "property.company",
+   "fetch_if_empty": 1,
    "fieldname": "company",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Company",
    "options": "Company",
    "reqd": 1
-  },
-  {
-   "fieldname": "property",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Property",
-   "options": "Hospitality Property"
   },
   {
    "fieldname": "default_item",
@@ -57,27 +66,21 @@
    "reqd": 1
   },
   {
-   "fieldname": "column_break_rt",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "base_rate",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Base Nightly Rate"
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Capacity and Configuration"
   },
   {
    "default": "2",
    "fieldname": "max_adults",
    "fieldtype": "Int",
-   "label": "Max Adults"
+   "label": "Maximum Adults"
   },
   {
    "default": "1",
    "fieldname": "max_children",
    "fieldtype": "Int",
-   "label": "Max Children"
+   "label": "Maximum Children"
   },
   {
    "default": "30",
@@ -86,30 +89,51 @@
    "label": "Housekeeping Duration (Mins)"
   },
   {
-   "fieldname": "details_section",
-   "fieldtype": "Section Break",
-   "label": "Configuration & Amenities"
+   "fieldname": "col_rt_cap",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "default_bed_configuration",
-   "fieldtype": "Data",
-   "label": "Default Bed Configuration"
+   "fieldtype": "Select",
+   "label": "Default Bed Configuration",
+   "options": "\n1 King Bed\n1 Queen Bed\n2 Single / Twin Beds\n1 Double Bed\n1 Double + 1 Single\n2 Double Beds\nBunk Beds\nSofa Bed\nCustom"
   },
   {
+   "fieldname": "amenity_items",
+   "fieldtype": "Table MultiSelect",
+   "label": "Amenities",
+   "options": "Room Amenity Item"
+  },
+  {
+   "depends_on": "eval:doc.amenities",
    "fieldname": "amenities",
    "fieldtype": "Small Text",
-   "label": "Amenities"
+   "label": "Additional / Legacy Amenity Notes"
   },
   {
    "fieldname": "pricing_section",
    "fieldtype": "Section Break",
-   "label": "Pricing & Rate Rules"
+   "label": "Standard Pricing"
   },
   {
+   "default": "0",
+   "fieldname": "base_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Base Nightly Rate",
+   "options": "currency"
+  },
+  {
+   "fetch_from": "property.currency",
+   "fetch_if_empty": 1,
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
    "options": "Currency"
+  },
+  {
+   "fieldname": "col_break_pricing",
+   "fieldtype": "Column Break"
   },
   {
    "default": "Per Room Per Night",
@@ -117,10 +141,6 @@
    "fieldtype": "Select",
    "label": "Pricing Basis",
    "options": "Per Room Per Night\nPer Person Per Night\nDay Use"
-  },
-  {
-   "fieldname": "col_break_pricing",
-   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -137,10 +157,17 @@
    "options": "currency"
   },
   {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:(doc.rate_rules && doc.rate_rules.length > 0)",
+   "fieldname": "rate_rules_section",
+   "fieldtype": "Section Break",
+   "label": "Advanced Rate Rules (Optional)"
+  },
+  {
    "description": "Optional weekend, seasonal, corporate, group, promotional, or long-stay rules. Standard nightly rate uses Base Nightly Rate above.",
    "fieldname": "rate_rules",
    "fieldtype": "Table",
-   "label": "Optional Rate Rules",
+   "label": "Rate Rules",
    "options": "Rate Plan Rule"
   }
  ],
@@ -150,7 +177,7 @@
    "link_fieldname": "room_type"
   }
  ],
- "modified": "2026-12-28 19:10:00.000000",
+ "modified": "2026-12-30 19:55:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",
  "name": "Room Type",
@@ -190,10 +217,10 @@
    "role": "Housekeeping Supervisor"
   }
  ],
+ "search_fields": "room_type_name",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "room_type_name",
- "show_title_field_in_link": 1,
- "search_fields": "room_type_name"
+ "title_field": "room_type_name"
 }

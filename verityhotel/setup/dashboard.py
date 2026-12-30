@@ -4,19 +4,26 @@ from frappe.utils import cint
 from verityhotel.setup.number_cards import NUMBER_CARDS, ensure_number_cards
 
 
+LEGACY_CHART_NAMES = [
+	"VH Reservations by Status",
+	"VH Room Housekeeping Status",
+	"VH Restaurant Orders by Status",
+	"VH Event Bookings by Status",
+]
+
 DASHBOARD_CHARTS = [
 	{
-		"chart_name": "VH Reservations by Status",
+		"chart_name": "Reservations by Status",
 		"chart_type": "Group By",
 		"document_type": "Hotel Reservation",
 		"group_by_based_on": "status",
 		"group_by_type": "Count",
-		"type": "Donut",
+		"type": "Bar",
 		"color": "#2563eb",
 		"feature": "enable_accommodation",
 	},
 	{
-		"chart_name": "VH Room Housekeeping Status",
+		"chart_name": "Room Housekeeping Status",
 		"chart_type": "Group By",
 		"document_type": "Hotel Room",
 		"group_by_based_on": "housekeeping_status",
@@ -26,7 +33,7 @@ DASHBOARD_CHARTS = [
 		"feature": "enable_housekeeping",
 	},
 	{
-		"chart_name": "VH Restaurant Orders by Status",
+		"chart_name": "Restaurant Orders by Status",
 		"chart_type": "Group By",
 		"document_type": "Restaurant Order",
 		"group_by_based_on": "status",
@@ -36,12 +43,12 @@ DASHBOARD_CHARTS = [
 		"feature": "enable_restaurant",
 	},
 	{
-		"chart_name": "VH Event Bookings by Status",
+		"chart_name": "Event Bookings by Status",
 		"chart_type": "Group By",
 		"document_type": "Event Booking",
 		"group_by_based_on": "status",
 		"group_by_type": "Count",
-		"type": "Donut",
+		"type": "Bar",
 		"color": "#7c3aed",
 		"feature": "enable_catering_events",
 	},
@@ -77,7 +84,13 @@ def ensure_dashboard(company=None):
 
 	active_charts = []
 	for ch in DASHBOARD_CHARTS:
-		if not frappe.db.exists("Dashboard Chart", ch["chart_name"]):
+		if frappe.db.exists("Dashboard Chart", ch["chart_name"]):
+			doc = frappe.get_doc("Dashboard Chart", ch["chart_name"])
+			if doc.type != ch["type"] or doc.currency:
+				doc.type = ch["type"]
+				doc.currency = ""
+				doc.save(ignore_permissions=True)
+		else:
 			doc = frappe.new_doc("Dashboard Chart")
 			doc.chart_name = ch["chart_name"]
 			doc.chart_type = ch["chart_type"]
@@ -86,6 +99,7 @@ def ensure_dashboard(company=None):
 			doc.group_by_type = ch["group_by_type"]
 			doc.type = ch["type"]
 			doc.color = ch["color"]
+			doc.currency = ""
 			doc.filters_json = "[]"
 			doc.dynamic_filters_json = "[]"
 			doc.is_public = 1
@@ -116,4 +130,10 @@ def ensure_dashboard(company=None):
 	for ch in active_charts:
 		dash.append("charts", ch)
 	dash.save(ignore_permissions=True)
+
+	# Clean up legacy VH-prefixed charts after Dashboard no longer references them
+	for old_name in LEGACY_CHART_NAMES:
+		if frappe.db.exists("Dashboard Chart", old_name):
+			frappe.delete_doc("Dashboard Chart", old_name, force=True, ignore_permissions=True)
+
 	return dash_name

@@ -1,4 +1,13 @@
 frappe.ui.form.on("Room Type", {
+  property(frm) {
+    if (!frm.doc.property) return;
+    frappe.db.get_value("Hospitality Property", frm.doc.property, ["company", "currency"], (r) => {
+      if (!r) return;
+      if (r.company && !frm.doc.company) frm.set_value("company", r.company);
+      if (r.currency && !frm.doc.currency) frm.set_value("currency", r.currency);
+    });
+  },
+
   company(frm) {
     if (frm.doc.company && !frm.doc.currency) {
       frappe.db.get_value("Company", frm.doc.company, "default_currency", (r) => {
@@ -8,6 +17,13 @@ frappe.ui.form.on("Room Type", {
   },
 
   refresh(frm) {
+    // Hide redundant Room Type column in child table when inside Room Type itself
+    if (frm.fields_dict.rate_rules && frm.fields_dict.rate_rules.grid) {
+      frm.fields_dict.rate_rules.grid.update_docfield_property("room_type", "hidden", 1);
+      frm.fields_dict.rate_rules.grid.update_docfield_property("room_type", "in_list_view", 0);
+      frm.refresh_field("rate_rules");
+    }
+
     if (frm.is_new()) return;
 
     frm.add_custom_button(__("View Rooms"), () => {

@@ -16,10 +16,19 @@ class HotelReservation(Document):
 	def validate(self):
 		require_feature("enable_accommodation", company=self.company, property_name=self.property)
 		validate_company_dimensions(self, company_field="company", property_field="property", outlet_field=None)
+		self._validate_status_transition()
 		self._sync_occupants_and_guests()
 		self._validate_dates_and_calculate()
 		self._validate_room_assignments()
 		validate_reservation_availability(self, lock_for_update=True)
+
+	def _validate_status_transition(self):
+		if not self.is_new() and self.has_value_changed("status") and not getattr(self.flags, "via_workflow_action", False):
+			frappe.throw(
+				_(
+					"Reservation Status is controlled by workflow actions (Confirm Reservation, Check In, Check Out, Cancel Reservation) and cannot be changed manually."
+				)
+			)
 
 	def _sync_occupants_and_guests(self):
 		"""Synchronise per-room occupants_json <-> guest_names <-> hidden Reservation Guest table."""
@@ -176,8 +185,17 @@ class HotelReservation(Document):
 			self.payment_status = "Unpaid"
 
 	def _validate_room_assignments(self):
-		for row in self.rooms:
+		seen_rooms = set()
+		primary_guest_name = (
+			frappe.db.get_value("Guest Profile", self.guest, "full_name") if self.guest else None
+		)
+		for idx, row in enumerate(self.rooms):
+			if idx == 0 and primary_guest_name and (not row.guest_names or row.guest_names == "Unassigned"):
+				row.guest_names = primary_guest_name
 			if row.room:
+				if row.room in seen_rooms:
+					frappe.throw(_("Room {0} is assigned more than once in this reservation.").format(row.room))
+				seen_rooms.add(row.room)
 				rm_prop, rm_type = frappe.db.get_value("Hotel Room", row.room, ["property", "room_type"]) or (
 					None,
 					None,
@@ -271,6 +289,7 @@ class HotelReservation(Document):
 			if not ({"System Manager", "Hospitality Administrator", "Hotel Manager"} & set(frappe.get_roles())):
 				frappe.throw(_("Confirmation requires Hotel Manager approval."), frappe.PermissionError)
 
+		self.flags.via_workflow_action = True
 		self.status = "Confirmed Reservation"
 		self.save(ignore_permissions=True)
 
@@ -354,6 +373,7 @@ class HotelReservation(Document):
 						rate=svc.rate,
 					)
 
+		self.flags.via_workflow_action = True
 		self.status = "Checked In"
 		self.actual_arrival = self.actual_arrival or now_datetime()
 		self.save(ignore_permissions=True)
@@ -414,6 +434,7 @@ class HotelReservation(Document):
 				)
 
 		if not remaining_active:
+			self.flags.via_workflow_action = True
 			self.status = "Checked Out"
 			self.actual_departure = now_datetime()
 		self.save(ignore_permissions=True)
@@ -490,6 +511,7 @@ class HotelReservation(Document):
 		if self.status in ("Checked In", "Checked Out", "Closed"):
 			frappe.throw(_("Cannot cancel a reservation that is already {0}.").format(self.status))
 		old_status = self.status
+		self.flags.via_workflow_action = True
 		self.status = "Cancelled"
 		self.cancellation_reason = reason
 		for row in self.rooms:
@@ -512,6 +534,7 @@ class HotelReservation(Document):
 	def mark_no_show(self, reason=None):
 		if self.status not in ("Provisional Reservation", "Confirmed Reservation"):
 			frappe.throw(_("Only Provisional or Confirmed reservations can be marked No-Show."))
+		self.flags.via_workflow_action = True
 		self.status = "No-Show"
 		self.cancellation_reason = reason or "Guest did not arrive"
 		for row in self.rooms:

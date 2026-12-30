@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "autoname": "field:amenity_name",
+ "creation": "2026-12-30 20:05:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "amenity_name",
+  "category",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "amenity_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Amenity / Equipment Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Room Amenity",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Category",
+   "options": "Room Amenity\nBathroom\nTechnology\nAppliance\nEvent Equipment\nGeneral"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Active"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-30 20:05:00.000000",
+ "modified_by": "Administrator",
+ "module": "VerityHotel",
+ "name": "Hospitality Amenity",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Hospitality Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Hotel Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Event Coordinator",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Receptionist"
+  },
+  {
+   "read": 1,
+   "role": "Reservations Officer"
+  },
+  {
+   "read": 1,
+   "role": "Housekeeping Supervisor"
+  }
+ ],
+ "quick_entry": 1,
+ "search_fields": "amenity_name,category",
+ "show_title_field_in_link": 1,
+ "sort_field": "amenity_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "amenity_name"
+}

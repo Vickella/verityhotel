@@ -37,9 +37,45 @@ def _apply_link_presentation_and_backfill():
 				frappe.db.set_value(dt, name, "title", doc.title, update_modified=False)
 
 
+STANDARD_AMENITIES = [
+	("Wi-Fi", "Technology"),
+	("Television", "Technology"),
+	("Air Conditioning", "Appliance"),
+	("Private Bathroom", "Bathroom"),
+	("Hot Water", "Bathroom"),
+	("Refrigerator", "Appliance"),
+	("Room Safe", "Room Amenity"),
+	("Work Desk", "Room Amenity"),
+	("Coffee / Tea Maker", "Appliance"),
+	("Balcony", "Room Amenity"),
+	("Hair Dryer", "Bathroom"),
+	("Iron & Board", "Appliance"),
+	("Projector", "Event Equipment"),
+	("Sound System", "Event Equipment"),
+	("Whiteboard", "Event Equipment"),
+	("Flip Chart", "Event Equipment"),
+]
+
+
+def ensure_standard_amenities():
+	if not frappe.db.exists("DocType", "Hospitality Amenity"):
+		return
+	for name, category in STANDARD_AMENITIES:
+		if not frappe.db.exists("Hospitality Amenity", name):
+			frappe.get_doc(
+				{
+					"doctype": "Hospitality Amenity",
+					"amenity_name": name,
+					"category": category,
+					"is_active": 1,
+				}
+			).insert(ignore_permissions=True)
+
+
 def run_post_install_setup():
 	ensure_roles()
 	ensure_custom_fields()
+	ensure_standard_amenities()
 	ensure_dashboard()
 	ensure_workspace()
 	ensure_veritypos_branding()
@@ -49,6 +85,7 @@ def run_post_install_setup():
 def run_post_migrate_setup():
 	ensure_roles()
 	ensure_custom_fields()
+	ensure_standard_amenities()
 	ensure_dashboard()
 	ensure_workspace()
 	ensure_veritypos_branding()

@@ -16,8 +16,14 @@
   "customer",
   "guest",
   "booking_date",
+  "stay_requirements_section",
   "arrival_date",
   "departure_date",
+  "requested_rooms",
+  "requested_adults",
+  "requested_children",
+  "preferred_room_type",
+  "col_stay_totals",
   "num_nights",
   "num_rooms",
   "num_adults",
@@ -28,13 +34,8 @@
   "stay_details_section",
   "meal_plan",
   "rate_plan",
-  "currency",
   "col_stay_2",
-  "actual_arrival",
-  "actual_departure",
-  "quotation",
-  "sales_order",
-  "guest_folio",
+  "currency",
   "guests_section",
   "guests",
   "services_section",
@@ -50,8 +51,14 @@
   "total_invoiced",
   "outstanding_balance",
   "linked_docs_section",
-  "special_requests",
+  "quotation",
+  "sales_order",
+  "guest_folio",
+  "actual_arrival",
+  "actual_departure",
   "col_linked_2",
+  "special_requests",
+  "cancellation_category",
   "cancellation_reason",
   "title"
  ],
@@ -107,6 +114,7 @@
    "in_list_view": 1,
    "label": "Reservation Status",
    "options": "Inquiry\nQuotation\nProvisional Reservation\nConfirmed Reservation\nChecked In\nChecked Out\nClosed\nCancelled\nNo-Show\nWaitlisted\nExpired",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -134,6 +142,11 @@
    "label": "Booking Date"
   },
   {
+   "fieldname": "stay_requirements_section",
+   "fieldtype": "Section Break",
+   "label": "Stay Requirements & Occupancy Summary"
+  },
+  {
    "fieldname": "arrival_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -149,6 +162,34 @@
   },
   {
    "default": "1",
+   "fieldname": "requested_rooms",
+   "fieldtype": "Int",
+   "label": "Rooms Required"
+  },
+  {
+   "default": "1",
+   "fieldname": "requested_adults",
+   "fieldtype": "Int",
+   "label": "Adults Required"
+  },
+  {
+   "default": "0",
+   "fieldname": "requested_children",
+   "fieldtype": "Int",
+   "label": "Children Required"
+  },
+  {
+   "fieldname": "preferred_room_type",
+   "fieldtype": "Link",
+   "label": "Preferred Room Type",
+   "options": "Room Type"
+  },
+  {
+   "fieldname": "col_stay_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
    "fieldname": "num_nights",
    "fieldtype": "Int",
    "label": "Number of Nights",
@@ -159,27 +200,21 @@
    "fieldname": "num_rooms",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Number of Rooms",
+   "label": "Allocated Rooms",
    "read_only": 1
-  },
-  {
-   "collapsible": 1,
-   "fieldname": "stay_details_section",
-   "fieldtype": "Section Break",
-   "label": "Stay Configuration & Linked Documents"
   },
   {
    "default": "1",
    "fieldname": "num_adults",
    "fieldtype": "Int",
-   "label": "Total Adults",
+   "label": "Allocated Adults",
    "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "num_children",
    "fieldtype": "Int",
-   "label": "Total Children",
+   "label": "Allocated Children",
    "read_only": 1
   },
   {
@@ -188,6 +223,11 @@
    "fieldtype": "Int",
    "label": "Total Guests",
    "read_only": 1
+  },
+  {
+   "fieldname": "stay_details_section",
+   "fieldtype": "Section Break",
+   "label": "Pricing & Stay Options"
   },
   {
    "default": "Room Only",
@@ -368,9 +408,16 @@
   },
   {
    "depends_on": "eval:in_list(['Cancelled', 'No-Show'], doc.status)",
+   "fieldname": "cancellation_category",
+   "fieldtype": "Select",
+   "label": "Cancellation / No-Show Category",
+   "options": "\nGuest Request\nNo-Show\nPayment / Deposit Not Received\nSchedule Change\nOverbooking / Maintenance\nDuplicate Booking\nOther"
+  },
+  {
+   "depends_on": "eval:in_list(['Cancelled', 'No-Show'], doc.status)",
    "fieldname": "cancellation_reason",
    "fieldtype": "Small Text",
-   "label": "Cancellation / No-Show Reason"
+   "label": "Cancellation / No-Show Remarks"
   },
   {
    "fieldname": "title",

@@ -19,6 +19,7 @@
  ],
  "fields": [
   {
+   "columns": 2,
    "fieldname": "room_type",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -27,6 +28,7 @@
    "reqd": 1
   },
   {
+   "columns": 2,
    "fieldname": "room",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -34,13 +36,14 @@
    "options": "Hotel Room"
   },
   {
+   "columns": 2,
    "fieldname": "guest_names",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Guest Names",
-   "read_only": 1
+   "label": "Guest Names"
   },
   {
+   "columns": 1,
    "default": "1",
    "fieldname": "adults",
    "fieldtype": "Int",
@@ -48,6 +51,7 @@
    "label": "Adults"
   },
   {
+   "columns": 1,
    "default": "0",
    "fieldname": "children",
    "fieldtype": "Int",
@@ -55,6 +59,7 @@
    "label": "Children"
   },
   {
+   "columns": 1,
    "default": "0",
    "fieldname": "rate_per_night",
    "fieldtype": "Currency",
@@ -65,11 +70,12 @@
    "default": "1",
    "fieldname": "nights",
    "fieldtype": "Int",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Nights",
    "read_only": 1
   },
   {
+   "columns": 1,
    "default": "0",
    "fieldname": "amount",
    "fieldtype": "Currency",
@@ -81,15 +87,16 @@
    "default": "Reserved",
    "fieldname": "status",
    "fieldtype": "Select",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Status",
-   "options": "Reserved\nChecked In\nChecked Out\nCancelled"
+   "options": "Reserved\nChecked In\nChecked Out\nCancelled",
+   "read_only": 1
   },
   {
    "fieldname": "manage_occupants",
    "fieldtype": "Button",
-   "in_list_view": 1,
-   "label": "Occupants"
+   "in_list_view": 0,
+   "label": "Manage Occupants"
   },
   {
    "fieldname": "occupants_json",
@@ -100,7 +107,7 @@
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-12-28 19:15:00.000000",
+ "modified": "2026-12-30 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "VerityHotel",
  "name": "Reservation Room",

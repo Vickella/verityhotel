@@ -113,3 +113,68 @@ class TestConsolidation(FrappeTestCase):
 		for excluded in ("Rate Plan", "Menu Category", "Dining Area", "Kitchen Order Ticket", "Night Audit", "Hospitality Audit Log"):
 			self.assertNotIn(excluded, link_labels)
 		self.assertIn("VerityHotel Dashboard", shortcut_labels)
+
+	def test_06_group_booking_31_nights_and_status_guard(self):
+		"""31-night stay at $65/night calculates $2,015 (1 room) and $6,045 (3 rooms); direct status edit is blocked."""
+		rt = frappe.get_doc("Room Type", "Standard Room")
+		rt.base_rate = 65.0
+		rt.rate_rules = []
+		rt.save(ignore_permissions=True)
+
+		arr = today()
+		dep = add_days(arr, 31)
+		res = frappe.get_doc(
+			{
+				"doctype": "Hotel Reservation",
+				"company": self.ctx.company,
+				"property": self.ctx.property_name,
+				"customer": self.ctx.customer,
+				"booking_type": "Group",
+				"arrival_date": arr,
+				"departure_date": dep,
+				"requested_rooms": 3,
+				"requested_adults": 6,
+				"rooms": [
+					{"room_type": "Standard Room", "adults": 2, "guest_names": "Guest A, Guest B"},
+					{"room_type": "Standard Room", "adults": 2, "guest_names": "Guest C, Guest D"},
+					{"room_type": "Standard Room", "adults": 2},
+				],
+			}
+		)
+		res.insert(ignore_permissions=True)
+		self.assertEqual(res.num_nights, 31)
+		self.assertEqual(res.num_rooms, 3)
+		self.assertEqual(res.total_guests, 6)
+		self.assertEqual(flt(res.rooms[0].amount, 2), 2015.0)
+		self.assertEqual(flt(res.accommodation_amount, 2), 6045.0)
+
+		# Direct status change without workflow action must fail
+		res.status = "Confirmed Reservation"
+		with self.assertRaises(frappe.ValidationError):
+			res.save(ignore_permissions=True)
+
+	def test_07_structured_amenities_inheritance_and_dashboard_charts(self):
+		"""Standard amenities are seeded, inherited by Hotel Room, and Dashboard charts have no currency formatting on counts."""
+		from verityhotel.setup.install_helpers import ensure_standard_amenities
+
+		ensure_standard_amenities()
+		self.assertTrue(frappe.db.exists("Hospitality Amenity", "Wi-Fi"))
+
+		rt = frappe.get_doc("Room Type", "Standard Room")
+		rt.set("amenity_items", [{"amenity": "Wi-Fi"}, {"amenity": "Air Conditioning"}])
+		rt.save(ignore_permissions=True)
+
+		rm = frappe.get_doc("Hotel Room", f"{self.ctx.property_name}-101")
+		rm.override_room_type_defaults = 0
+		rm.save(ignore_permissions=True)
+		self.assertEqual({a.amenity for a in rm.amenity_items}, {"Wi-Fi", "Air Conditioning"})
+
+		ensure_dashboard(self.ctx.company)
+		ch = frappe.get_doc("Dashboard Chart", "Reservations by Status")
+		self.assertEqual(ch.type, "Bar")
+		self.assertFalse(ch.currency)
+
+		rr_meta = frappe.get_meta("Reservation Room")
+		self.assertFalse(rr_meta.get_field("guest_names").read_only)
+		hr_meta = frappe.get_meta("Hotel Reservation")
+		self.assertTrue(hr_meta.get_field("status").read_only)

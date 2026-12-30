@@ -4,4 +4,5 @@
 [post_model_sync]
 # Patches to run after model sync
 verityhotel.patches.migrate_menu_categories_to_item_group
+verityhotel.patches.migrate_structured_amenities_and_currencies
 verityhotel.patches.sync_reservation_room_occupants

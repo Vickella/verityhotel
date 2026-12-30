@@ -19,5 +19,7 @@ class HotelRoom(Document):
 				self.bed_configuration = rt.default_bed_configuration
 				self.default_billing_item = rt.default_item
 				self.amenities = rt.amenities
+				if rt.get("amenity_items"):
+					self.set("amenity_items", [{"amenity": a.amenity} for a in rt.amenity_items])
 			elif not self.default_billing_item:
 				self.default_billing_item = rt.default_item
